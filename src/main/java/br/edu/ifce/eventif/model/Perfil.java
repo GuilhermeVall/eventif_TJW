@@ -1,4 +1,4 @@
-package br.edu.ifce.eventif.eventif.model;
+package br.edu.ifce.eventif.model;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;

@@ -1,4 +1,4 @@
-package br.edu.ifce.eventif.eventif.model.enums;
+package br.edu.ifce.eventif.model.enums;
 
 public enum StatusEvento {
     RASCUNHO,

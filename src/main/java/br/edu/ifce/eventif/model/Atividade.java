@@ -1,6 +1,6 @@
-package br.edu.ifce.eventif.eventif.model;
+package br.edu.ifce.eventif.model;
 
-import br.edu.ifce.eventif.eventif.model.enums.TipoAtividade;
+import br.edu.ifce.eventif.model.enums.TipoAtividade;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
