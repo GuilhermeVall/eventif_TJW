@@ -23,50 +23,61 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
+// Entidade JPA mapeada para a tabela "atividades" (palestras, minicursos e oficinas de um evento)
 @Entity
 @Table(name = "atividades")
 public class Atividade {
 
+    // Chave primária gerada automaticamente pelo banco (IDENTITY)
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    // Título obrigatório da atividade
     @NotBlank
     @Column(nullable = false, length = 200)
     private String titulo;
 
+    // Tipo da atividade persistido como texto (PALESTRA, MINICURSO, OFICINA) via EnumType.STRING
     @NotNull
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
     private TipoAtividade tipo;
 
+    // Nome do palestrante ou instrutor responsável pela atividade
     @NotBlank
     @Column(nullable = false, length = 150)
     private String ministrante;
 
+    // Data e hora de início da atividade (java.time.LocalDateTime; usada também para validar prazo de cancelamento)
     @NotNull
     @Column(nullable = false)
     private LocalDateTime inicio;
 
+    // Data e hora de término da atividade
     @NotNull
     @Column(nullable = false)
     private LocalDateTime fim;
 
+    // Carga horária em horas (deve ser maior que zero via @Positive; usada no cálculo do certificado)
     @NotNull
     @Positive
     @Column(name = "carga_horaria", nullable = false)
     private Integer cargaHoraria;
 
+    // Capacidade máxima de participantes (deve ser maior que zero via @Positive; base para cálculo de vagas restantes)
     @NotNull
     @Positive
     @Column(nullable = false)
     private Integer vagas;
 
+    // Relacionamento N:1 obrigatório com Evento (carregamento LAZY; FK em evento_id)
     @NotNull
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "evento_id", nullable = false)
     private Evento evento;
 
+    // Relacionamento 1:N com Inscricao; remove inscrições órfãs caso a atividade seja excluída
     @OneToMany(mappedBy = "atividade", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Inscricao> inscricoes = new ArrayList<>();
 
@@ -153,6 +164,7 @@ public class Atividade {
         this.inscricoes = inscricoes;
     }
 
+    // Compara entidades apenas pelo id (quando persistido), evitando carregar coleções LAZY
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;

@@ -13,18 +13,22 @@ import java.util.HashSet;
 import java.util.Objects;
 import java.util.Set;
 
+// Marca a classe como entidade JPA mapeada para a tabela "perfis" no PostgreSQL
 @Entity
 @Table(name = "perfis")
 public class Perfil {
 
+    // Chave primária gerada automaticamente pelo banco (coluna IDENTITY / serial)
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    // Nome único do papel de acesso (ex.: ROLE_PARTICIPANTE, ROLE_ORGANIZADOR, ROLE_ADMIN); não pode ser vazio
     @NotBlank
     @Column(nullable = false, unique = true, length = 50)
     private String nome;
 
+    // Lado inverso do relacionamento N:N com Usuario (a tabela de junção é controlada pelo atributo "perfis" em Usuario)
     @ManyToMany(mappedBy = "perfis")
     private Set<Usuario> usuarios = new HashSet<>();
 
@@ -59,6 +63,7 @@ public class Perfil {
         this.usuarios = usuarios;
     }
 
+    // Compara entidades apenas pelo id (quando persistido), evitando carregar coleções LAZY acidentalmente
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
