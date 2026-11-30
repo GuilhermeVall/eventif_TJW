@@ -17,30 +17,37 @@ import java.util.HashSet;
 import java.util.Objects;
 import java.util.Set;
 
+// Entidade JPA mapeada para a tabela "usuarios"
 @Entity
 @Table(name = "usuarios")
 public class Usuario {
 
+    // Chave primária gerada automaticamente pelo banco (IDENTITY)
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    // Nome completo obrigatório (rejeita nulo, vazio ou apenas espaços via Bean Validation)
     @NotBlank
     @Column(nullable = false, length = 150)
     private String nome;
 
+    // E-mail obrigatório, validado em formato de e-mail e único no banco (usado como login)
     @NotBlank
     @Email
     @Column(nullable = false, unique = true, length = 150)
     private String email;
 
+    // Armazena o hash BCrypt da senha (a criptografia é feita na camada de serviço/segurança, nunca na entidade)
     @NotBlank
     @Column(nullable = false)
     private String senha;
 
+    // Indica se a conta do usuário está ativa para autenticação (valor padrão true)
     @Column(nullable = false)
     private boolean ativo = true;
 
+    // Relacionamento N:N com Perfil em carregamento preguiçoso (LAZY) via tabela intermediária "usuario_perfis"
     @ManyToMany(fetch = FetchType.LAZY)
     @JoinTable(
             name = "usuario_perfis",
@@ -107,6 +114,7 @@ public class Usuario {
         this.perfis = perfis;
     }
 
+    // Compara entidades apenas pelo id (quando persistido), mantendo segurança com coleções LAZY
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;

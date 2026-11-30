@@ -22,49 +22,60 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
+// Entidade JPA mapeada para a tabela "eventos"
 @Entity
 @Table(name = "eventos")
 public class Evento {
 
+    // Chave primária gerada automaticamente pelo banco (IDENTITY)
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    // Título obrigatório do evento
     @NotBlank
     @Column(nullable = false, length = 200)
     private String titulo;
 
+    // Descrição detalhada mapeada como TEXT no PostgreSQL para permitir textos longos
     @NotBlank
     @Column(nullable = false, columnDefinition = "TEXT")
     private String descricao;
 
+    // Local físico ou virtual onde o evento ocorrerá
     @NotBlank
     @Column(nullable = false, length = 200)
     private String local;
 
+    // Data de início do evento usando java.time.LocalDate (apenas data, sem horário)
     @NotNull
     @Column(name = "data_inicio", nullable = false)
     private LocalDate dataInicio;
 
+    // Data de encerramento do evento
     @NotNull
     @Column(name = "data_fim", nullable = false)
     private LocalDate dataFim;
 
+    // Status salvo como texto (EnumType.STRING) para evitar corrupção de dados se o enum mudar de ordem; inicia como RASCUNHO
     @NotNull
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
     private StatusEvento status = StatusEvento.RASCUNHO;
 
+    // Relacionamento N:1 obrigatório com Categoria (LAZY evita consultas desnecessárias; FK em categoria_id)
     @NotNull
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "categoria_id", nullable = false)
     private Categoria categoria;
 
+    // Relacionamento N:1 obrigatório com Usuario responsável pelo evento (usado para validar propriedade / erro 403)
     @NotNull
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "organizador_id", nullable = false)
     private Usuario organizador;
 
+    // Relacionamento 1:N com Atividade; CascadeType.ALL e orphanRemoval propagam persistência/remoção das atividades filhas
     @OneToMany(mappedBy = "evento", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Atividade> atividades = new ArrayList<>();
 
@@ -151,6 +162,7 @@ public class Evento {
         this.atividades = atividades;
     }
 
+    // Compara entidades apenas pelo id (quando persistido), evitando carregar coleções LAZY
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;

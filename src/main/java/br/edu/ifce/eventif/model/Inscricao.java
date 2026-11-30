@@ -15,6 +15,8 @@ import jakarta.validation.constraints.NotNull;
 import java.time.LocalDateTime;
 import java.util.Objects;
 
+// Entidade JPA mapeada para a tabela "inscricoes"
+// @UniqueConstraint garante no banco que o mesmo usuário não possa se inscrever duas vezes na mesma atividade
 @Entity
 @Table(
         name = "inscricoes",
@@ -25,22 +27,27 @@ import java.util.Objects;
 )
 public class Inscricao {
 
+    // Chave primária gerada automaticamente pelo banco (IDENTITY)
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    // Data e hora em que a inscrição foi realizada (preenchida automaticamente com o instante atual)
     @NotNull
     @Column(name = "data_hora", nullable = false)
     private LocalDateTime dataHora = LocalDateTime.now();
 
+    // Indica se o organizador confirmou presença do participante (requisito para emissão do certificado)
     @Column(nullable = false)
     private boolean presente = false;
 
+    // Relacionamento N:1 obrigatório com o participante inscrito (LAZY; FK em usuario_id)
     @NotNull
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "usuario_id", nullable = false)
     private Usuario usuario;
 
+    // Relacionamento N:1 obrigatório com a atividade escolhida (LAZY; FK em atividade_id)
     @NotNull
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "atividade_id", nullable = false)
@@ -96,6 +103,7 @@ public class Inscricao {
         this.atividade = atividade;
     }
 
+    // Compara entidades apenas pelo id (quando persistido), evitando disparar queries LAZY
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;

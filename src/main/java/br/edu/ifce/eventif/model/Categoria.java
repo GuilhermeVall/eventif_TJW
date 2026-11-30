@@ -13,18 +13,22 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
+// Entidade JPA mapeada para a tabela "categorias" (usada para classificar e filtrar eventos)
 @Entity
 @Table(name = "categorias")
 public class Categoria {
 
+    // Chave primária gerada automaticamente pelo banco (IDENTITY)
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    // Nome único e obrigatório da categoria (ex.: Tecnologia, Cultura, Extensão)
     @NotBlank
     @Column(nullable = false, unique = true, length = 100)
     private String nome;
 
+    // Lado inverso 1:N com Evento (carregamento LAZY por padrão; chave estrangeira fica em Evento.categoria)
     @OneToMany(mappedBy = "categoria")
     private List<Evento> eventos = new ArrayList<>();
 
@@ -59,6 +63,7 @@ public class Categoria {
         this.eventos = eventos;
     }
 
+    // Compara entidades apenas pelo id (quando persistido), evitando disparar carregamento de "eventos"
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
