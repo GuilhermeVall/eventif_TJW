@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Minhas Inscrições')}"></head>
+
+<body class="d-flex flex-column min-vh-100 bg-body-tertiary">
+
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div th:replace="~{fragments/layout :: mensagens}"></div>
+
+<main class="container my-4 flex-grow-1">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-2">
+        <div>
+            <h1 class="h3 mb-1">Minhas Inscrições</h1>
+            <p class="text-muted mb-0">Acompanhe suas atividades, presença registrada e certificados disponíveis.</p>
+        </div>
+        <a th:href="@{/eventos}" class="btn btn-outline-success btn-sm">Explorar eventos</a>
+    </div>
+
+    <!-- RF14 / RN07: Atalho rápido para eventos ENCERRADOS em que o participante possui presença confirmada -->
+    <section th:if="${!#lists.isEmpty(eventosCertificado)}" class="card border-success shadow-sm mb-4">
+        <div class="card-header bg-success text-white fw-semibold">
+            Certificados Disponíveis
+        </div>
+        <div class="list-group list-group-flush">
+            <div class="list-group-item d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2"
+                 th:each="evento : ${eventosCertificado}">
+                <div>
+                    <div class="fw-semibold" th:text="${evento.titulo}">Nome do Evento</div>
+                    <small class="text-muted">
+                        Realizado de
+                        <span th:text="${#temporals.format(evento.dataInicio, 'dd/MM/yyyy')}">01/12/2026</span>
+                        a
+                        <span th:text="${#temporals.format(evento.dataFim, 'dd/MM/yyyy')}">03/12/2026</span>
+                        — <span th:text="${evento.local}">IFCE</span>
+                    </small>
+                </div>
+                <a th:href="@{/certificados/eventos/{eventoId}(eventoId=${evento.id})}"
+                   class="btn btn-success btn-sm">
+                    Emitir certificado
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Estado vazio quando o participante ainda não se inscreveu em nenhuma atividade -->
+    <div th:if="${#lists.isEmpty(inscricoes)}" class="card shadow-sm border-0 text-center p-5">
+        <p class="text-muted mb-3">Você ainda não possui inscrições em atividades.</p>
+        <div>
+            <a th:href="@{/eventos}" class="btn btn-success btn-sm">Ver eventos publicados</a>
+        </div>
+    </div>
+
+    <!-- RF13: Tabela com todas as inscrições do participante autenticado, presença e ações permitidas -->
+    <div th:if="${!#lists.isEmpty(inscricoes)}" class="table-responsive bg-white rounded shadow-sm">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+            <tr>
+                <th>Evento</th>
+                <th>Atividade</th>
+                <th>Horário</th>
+                <th class="text-center">Carga horária</th>
+                <th class="text-center">Presença</th>
+                <th class="text-end">Ações</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="item : ${inscricoes}">
+                <td>
+                    <div class="fw-semibold" th:text="${item.inscricao().atividade.evento.titulo}">Evento</div>
+                    <span class="badge text-bg-light border text-dark"
+                          th:text="${item.inscricao().atividade.evento.status}">PUBLICADO</span>
+                </td>
+                <td>
+                    <div th:text="${item.inscricao().atividade.titulo}">Atividade</div>
+                    <small class="text-muted" th:text="${item.inscricao().atividade.tipo}">PALESTRA</small>
+                </td>
+                <td class="small">
+                    <div th:text="${#temporals.format(item.inscricao().atividade.inicio, 'dd/MM/yyyy HH:mm')}">
+                        01/12/2026 14:00
+                    </div>
+                    <div class="text-muted">
+                        Inscrito em
+                        <span th:text="${#temporals.format(item.inscricao().dataHora, 'dd/MM/yyyy HH:mm')}">
+                            01/12/2026 10:00
+                        </span>
+                    </div>
+                </td>
+                <td class="text-center" th:text="${item.inscricao().atividade.cargaHoraria} + 'h'">2h</td>
+                <td class="text-center">
+                    <span th:if="${item.inscricao().presente}" class="badge text-bg-success">Presente</span>
+                    <span th:if="${!item.inscricao().presente}" class="badge text-bg-secondary">Não registrada</span>
+                </td>
+                <td class="text-end">
+                    <div class="d-inline-flex gap-2 align-items-center">
+                        <!-- RF12 / RN06: Cancelamento disponível apenas antes do início da atividade -->
+                        <form th:if="${item.podeCancelar()}"
+                              th:action="@{/inscricoes/{id}/cancelar(id=${item.inscricao().id})}"
+                              method="post"
+                              class="d-inline"
+                              onsubmit="return confirm('Deseja realmente cancelar esta inscrição?');">
+                            <button type="submit" class="btn btn-outline-danger btn-sm">Cancelar</button>
+                        </form>
+
+                        <!-- RF14 / RN07: Acesso direto ao certificado quando evento ENCERRADO + presença confirmada -->
+                        <a th:if="${item.certificadoDisponivel()}"
+                           th:href="@{/certificados/eventos/{eventoId}(eventoId=${item.inscricao().atividade.evento.id})}"
+                           class="btn btn-outline-success btn-sm">
+                            Certificado
+                        </a>
+
+                        <span th:if="${!item.podeCancelar() and !item.certificadoDisponivel()}"
+                              class="text-muted small">
+                            Atividade iniciada
+                        </span>
+                    </div>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+
+</body>
+</html>
