@@ -98,15 +98,15 @@ docker compose down -v
 
 ## Usuários de Teste e Perfis (`RT04`)
 
-> **Atenção (integração pendente com a Pessoa A):** os usuários iniciais serão criados automaticamente na subida pela classe `DataInitializer` (frente do Leonel). Assim que a branch de segurança e `DataInitializer` for integrada à `main`, preencha abaixo os e-mails e senhas exatos definidos no seed:
+Na inicialização, a classe `DataLoader` cria automaticamente (de forma idempotente) os perfis, 2 categorias (`Tecnologia` e `Gestão e Inovação`), 3 eventos de exemplo com atividades e 1 usuário de teste para cada perfil (senhas armazenadas com hash **BCrypt**):
 
-| Perfil        | Role                 | E-mail de teste                     | Senha de teste       |
-|---------------|----------------------|-------------------------------------|----------------------|
-| Administrador | `ROLE_ADMIN`         | *(definir após merge do DataInitializer)* | *(definir após merge)* |
-| Organizador   | `ROLE_ORGANIZADOR`   | *(definir após merge do DataInitializer)* | *(definir após merge)* |
-| Participante  | `ROLE_PARTICIPANTE`  | *(definir após merge do DataInitializer)* | *(definir após merge)* |
+| Perfil        | Role                 | E-mail de teste              | Senha de teste |
+|---------------|----------------------|------------------------------|----------------|
+| Administrador | `ROLE_ADMIN`         | `admin@eventif.edu.br`       | `123456`       |
+| Organizador   | `ROLE_ORGANIZADOR`   | `organizador@eventif.edu.br` | `123456`       |
+| Participante  | `ROLE_PARTICIPANTE`  | `participante@eventif.edu.br`| `123456`       |
 
-> *Enquanto o `SecurityFilterChain` customizado ainda não está integrado nesta branch, o Spring Security utiliza o login padrão (`user` + senha temporária impressa no console ao iniciar).*
+> *Credenciais exclusivas para ambiente local de testes/avaliação, conforme exigido em `RT04` e Seção 10.3.*
 
 ---
 
@@ -117,17 +117,19 @@ src/
 ├── main/
 │   ├── java/br/edu/ifce/eventif/
 │   │   ├── EventifApplication.java
-│   │   ├── config/                # Configurações (Spring Security, DataInitializer — Pessoa A)
-│   │   ├── controller/            # Controllers MVC finos (CatalogoController, InscricaoController, CertificadoController)
+│   │   ├── config/                # SecurityConfig (SecurityFilterChain + BCrypt) e DataLoader (seed RT04)
+│   │   ├── controller/            # AuthController, CatalogoController, InscricaoController, CertificadoController
+│   │   ├── dto/                   # DTOs de formulários (CadastroUsuarioDTO)
+│   │   ├── exception/             # Exceções de autenticação/cadastro (EmailJaCadastradoException)
 │   │   ├── model/                 # Entidades JPA (Usuario, Perfil, Categoria, Evento, Atividade, Inscricao)
 │   │   │   └── enums/             # StatusEvento, TipoAtividade
-│   │   ├── repository/            # Interfaces Spring Data JPA com consultas derivadas e Pageable
-│   │   └── service/               # Regras de negócio (CatalogoService, InscricaoService, CertificadoService)
+│   │   ├── repository/            # Interfaces Spring Data JPA (consultas derivadas e Pageable)
+│   │   └── service/               # Regras de negócio (CatalogoService, InscricaoService, CertificadoService, UsuarioService, CustomUserDetailsService)
 │   │       ├── dto/               # Records Java 21 (AtividadeResumo, EventoDetalhes, MinhaInscricaoResumo, DadosCertificado)
 │   │       └── exception/         # Exceções de domínio (RegraDeNegocioException, RecursoNaoEncontradoException)
 │   └── resources/
 │       ├── application.properties # Configuração Spring Boot + PostgreSQL via variáveis de ambiente
-│       └── templates/             # Views Thymeleaf (fragments/layout, eventos/, inscricoes/, certificados/)
+│       └── templates/             # Views Thymeleaf (fragments/layout, auth/, eventos/, inscricoes/, certificados/)
 └── test/
     └── java/br/edu/ifce/eventif/  # Testes automatizados (JUnit)
 ```
@@ -136,13 +138,14 @@ src/
 
 ## Requisitos e Extras — Status Atual
 
-### Requisitos Obrigatórios (Frente da Pessoa B concluída nesta branch)
+### Requisitos Obrigatórios
 - [x] Modelagem das 6 entidades JPA, enums (`EnumType.STRING`), Bean Validation e restrição única `(usuario_id, atividade_id)`
 - [x] Repositórios Spring Data JPA com consultas derivadas e paginação (`RT02`)
+- [x] Segurança (`SecurityFilterChain`, `CustomUserDetailsService`, `BCrypt`), login/cadastro público (`RF01`–`RF02`, `RN01`) e `DataLoader` (`RT04`)
 - [x] Regras de negócio `RN03`–`RN07` e isolamento por sessão `RS06` na camada `service`
 - [x] Catálogo público paginado com filtro por categoria (`RF09`), detalhes do evento com vagas (`RF10`), inscrição/cancelamento (`RF11`–`RF12`), "Minhas inscrições" (`RF13`) e certificado imprimível com `@media print` (`RF14`)
 - [x] `Dockerfile` multi-stage, `docker-compose.yml` completo (`db` + `app`), `.env.example` e `README.md` (`RT05`)
-- [ ] Integração da frente da Pessoa A (`SecurityFilterChain`, `UserDetailsService`, `BCrypt`, `DataInitializer`, cadastro/login, CRUD admin e CRUD organizador + presença)
+- [ ] CRUD de Admin (`RF03`–`RF04`) e CRUD de Organizador + controle de presença (`RF05`–`RF08`, `RN02`, `RS05`) — em andamento na frente da Pessoa A (Leonel)
 
 ### Funcionalidades Extras (Opcionais)
 - [ ] **EX01** — Lista de espera com promoção automática no cancelamento *(pendente)*
