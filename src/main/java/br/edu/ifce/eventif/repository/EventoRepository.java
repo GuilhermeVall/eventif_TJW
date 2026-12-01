@@ -4,8 +4,10 @@ import br.edu.ifce.eventif.model.Evento;
 import br.edu.ifce.eventif.model.enums.StatusEvento;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 
+import java.util.List;
 import java.util.Optional;
 
 // Repositório Spring Data JPA para Evento com suporte a consultas derivadas e paginação
@@ -19,4 +21,8 @@ public interface EventoRepository extends JpaRepository<Evento, Long> {
 
     // Busca um evento por id garantindo que esteja no status desejado (ex.: PUBLICADO no catálogo público)
     Optional<Evento> findByIdAndStatus(Long id, StatusEvento status);
+
+    // Lista os eventos de um organizador ordenados pela data de início e ID (carrega categoria junto evitando N+1)
+    @EntityGraph(attributePaths = "categoria")
+    List<Evento> findByOrganizadorIdOrderByDataInicioDescIdDesc(Long organizadorId);
 }
