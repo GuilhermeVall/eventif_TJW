@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head(${evento.titulo})}"></head>
+
+<body class="d-flex flex-column min-vh-100 bg-body-tertiary">
+
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div th:replace="~{fragments/layout :: mensagens}"></div>
+
+<main class="container my-4 flex-grow-1">
+    <div class="mb-3">
+        <a th:href="@{/eventos}" class="btn btn-outline-secondary btn-sm">&larr; Voltar ao catálogo</a>
+    </div>
+
+    <!-- Cabeçalho com informações completas do evento -->
+    <section class="card shadow-sm border-0 mb-4">
+        <div class="card-body p-4">
+            <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                <span class="badge text-bg-success" th:text="${evento.categoria.nome}">Categoria</span>
+                <span class="badge text-bg-light border text-dark" th:text="${evento.status}">PUBLICADO</span>
+            </div>
+            <h1 class="h3 mb-3" th:text="${evento.titulo}">Título do Evento</h1>
+            <p class="mb-3" th:text="${evento.descricao}">Descrição completa do evento.</p>
+
+            <div class="row g-3 small text-secondary border-top pt-3">
+                <div class="col-md-4">
+                    <strong>Período:</strong>
+                    <span th:text="${#temporals.format(evento.dataInicio, 'dd/MM/yyyy')}">01/12/2026</span>
+                    a
+                    <span th:text="${#temporals.format(evento.dataFim, 'dd/MM/yyyy')}">03/12/2026</span>
+                </div>
+                <div class="col-md-4">
+                    <strong>Local:</strong>
+                    <span th:text="${evento.local}">Auditório IFCE</span>
+                </div>
+                <div class="col-md-4">
+                    <strong>Organizador:</strong>
+                    <span th:text="${evento.organizador.nome}">Organizador</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- RF10: Listagem de atividades do evento com vagas restantes e ação de inscrição/cancelamento -->
+    <section>
+        <h2 class="h4 mb-3">Atividades</h2>
+
+        <div th:if="${#lists.isEmpty(atividades)}" class="alert alert-info">
+            Este evento ainda não possui atividades cadastradas.
+        </div>
+
+        <div th:if="${!#lists.isEmpty(atividades)}" class="table-responsive bg-white rounded shadow-sm">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                <tr>
+                    <th>Atividade</th>
+                    <th>Tipo</th>
+                    <th>Ministrante</th>
+                    <th>Horário</th>
+                    <th class="text-center">Carga horária</th>
+                    <th class="text-center">Vagas restantes</th>
+                    <th class="text-end">Ação</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="item : ${atividades}">
+                    <td class="fw-semibold" th:text="${item.atividade().titulo}">Título da Atividade</td>
+                    <td>
+                        <span class="badge text-bg-secondary" th:text="${item.atividade().tipo}">PALESTRA</span>
+                    </td>
+                    <td th:text="${item.atividade().ministrante}">Ministrante</td>
+                    <td class="small">
+                        <div th:text="${#temporals.format(item.atividade().inicio, 'dd/MM/yyyy HH:mm')}">01/12/2026 14:00</div>
+                        <div class="text-muted">
+                            até <span th:text="${#temporals.format(item.atividade().fim, 'dd/MM/yyyy HH:mm')}">01/12/2026 16:00</span>
+                        </div>
+                    </td>
+                    <td class="text-center" th:text="${item.atividade().cargaHoraria} + 'h'">2h</td>
+                    <td class="text-center">
+                        <span th:if="${item.vagasRestantes() > 0}"
+                              class="badge text-bg-success"
+                              th:text="${item.vagasRestantes()} + ' / ' + ${item.atividade().vagas}">
+                            10 / 30
+                        </span>
+                        <span th:if="${item.vagasRestantes() == 0}" class="badge text-bg-danger">
+                            Esgotada
+                        </span>
+                    </td>
+                    <td class="text-end">
+                        <!-- Ações exclusivas para ROLE_PARTICIPANTE (validação real sempre reforçada no servidor) -->
+                        <div sec:authorize="hasRole('PARTICIPANTE')">
+                            <div th:if="${item.usuarioInscrito()}" class="d-inline-flex align-items-center gap-2">
+                                <span class="badge text-bg-primary">Inscrito</span>
+                                <form th:if="${item.podeCancelar()}"
+                                      th:action="@{/inscricoes/{id}/cancelar(id=${item.inscricaoId()})}"
+                                      method="post" class="d-inline">
+                                    <button type="submit" class="btn btn-outline-danger btn-sm">Cancelar</button>
+                                </form>
+                                <span th:if="${!item.podeCancelar()}" class="text-muted small">Iniciada</span>
+                            </div>
+
+                            <form th:if="${!item.usuarioInscrito() and item.vagasRestantes() > 0}"
+                                  th:action="@{/inscricoes/atividades/{id}(id=${item.atividade().id})}"
+                                  method="post" class="d-inline">
+                                <button type="submit" class="btn btn-success btn-sm">Inscrever-se</button>
+                            </form>
+
+                            <button th:if="${!item.usuarioInscrito() and item.vagasRestantes() == 0}"
+                                    type="button" class="btn btn-secondary btn-sm" disabled>
+                                Esgotada
+                            </button>
+                        </div>
+
+                        <!-- Visitante anônimo -->
+                        <div sec:authorize="isAnonymous()">
+                            <a th:href="@{/login}" class="btn btn-outline-success btn-sm">Entre para se inscrever</a>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+
+</body>
+</html>
