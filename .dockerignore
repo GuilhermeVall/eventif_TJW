@@ -1,0 +1,13 @@
+target/
+.git/
+.gitignore
+.idea/
+*.iml
+.vscode/
+.env
+.env.*
+!.env.example
+README.md
+AGENTS.md
+.agents/
+HELP.md

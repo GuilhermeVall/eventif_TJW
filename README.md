@@ -1,133 +1,151 @@
-# EventIF
+# EventIF — Sistema de Gestão de Eventos Acadêmicos
 
-Sistema web para gestão de eventos acadêmicos, atividades, inscrições e emissão de certificados, desenvolvido em dupla com **Java 21**, **Spring Boot 3.5.16**, **Spring Data JPA**, **Spring Security**, **Thymeleaf** e **PostgreSQL**.
+Sistema web desenvolvido para a disciplina **Tópicos em Java para a Web** (IFCE — Campus Fortaleza) para divulgar eventos acadêmicos, gerenciar atividades, controlar inscrições/presença e emitir certificados imprimíveis.
 
----
+## Integrantes
 
-## Tecnologias Utilizadas
+- **Guilherme** (Pessoa B): modelagem JPA, repositórios e paginação, regras de negócio de inscrições e certificado (`RN03`–`RN07`), catálogo público, detalhes do evento, "Minhas inscrições", certificado imprimível, Docker e `README.md`.
+- **Leonel** (Pessoa A): segurança (`SecurityFilterChain`, `UserDetailsService`, `BCrypt`), `DataInitializer` (`RT04`), autenticação/administração (`RF01`–`RF04`) e CRUD de eventos/atividades + controle de presença (`RF05`–`RF08`, `RS05`).
 
-- **Java 21**
-- **Spring Boot 3.5.16** (`spring-boot-starter-web`, `data-jpa`, `security`, `thymeleaf`, `validation`)
-- **PostgreSQL 16** (via Docker Compose)
-- **Maven Wrapper** (`mvnw` / `mvnw.cmd`)
-- **SpringDoc OpenAPI** (`2.8.17`)
+## Vídeo Explicativo
+
+- **Link do vídeo:** `[INSERIR LINK DO YOUTUBE NÃO LISTADO OU GOOGLE DRIVE ANTES DA TAG FINAL]`
 
 ---
 
 ## Pré-requisitos
 
-Antes de rodar o projeto, certifique-se de ter instalado:
-
-- **JDK 21** (`java -version`)
-- **Docker** e **Docker Compose** (`docker compose version`)
-- **Git**
-
-> Não é necessário ter o Maven instalado globalmente: o projeto já inclui o Maven Wrapper (`./mvnw` no Linux/macOS e `.\mvnw.cmd` no Windows).
+- **Docker** e **Docker Compose** (recomendado — sobe PostgreSQL 16 + aplicação sem precisar instalar Java ou banco localmente)
+- Para execução local fora do container: **Java 21 (JDK 21)** e **Git** *(o Maven já vem embutido via `./mvnw` / `.\mvnw.cmd`)*
+- **Banco de dados:** PostgreSQL 16 (provisionado automaticamente pelo `docker-compose.yml`)
 
 ---
 
-## Variáveis de Ambiente
+## Variáveis de Ambiente e Configurações
 
-O `docker-compose.yml` e o `src/main/resources/application.properties` utilizam variáveis de ambiente com **defaults locais de desenvolvimento** (nunca versione senhas reais ou arquivos `.env` no Git).
+O projeto utiliza variáveis de ambiente com **defaults locais seguros para desenvolvimento** definidos em `docker-compose.yml` e `src/main/resources/application.properties`. **Nunca versione arquivos `.env` reais nem credenciais reais no Git.**
 
-| Variável      | Descrição                                   | Default local |
-|---------------|---------------------------------------------|---------------|
-| `DB_PORT`     | Porta local mapeada para o PostgreSQL       | `5433`        |
-| `DB_NAME`     | Nome do banco de dados                      | `eventif`     |
-| `DB_USER`     | Usuário do banco de dados                   | `eventif_user`|
-| `DB_PASSWORD` | Senha local de desenvolvimento (definir via ambiente em produção) | *(default local no compose/properties)* |
+Um modelo pronto está disponível em [`.env.example`](.env.example). Caso queira personalizar localmente, copie-o para `.env` (já ignorado pelo `.gitignore`):
 
-> O arquivo `.env` já está listado no `.gitignore`. Se quiser sobrescrever os valores localmente, exporte as variáveis no terminal ou use um `.env` local (nunca commitado).
+| Variável      | Descrição                                                          | Default (local) | No container `app` |
+|---------------|--------------------------------------------------------------------|-----------------|--------------------|
+| `APP_PORT`    | Porta HTTP da aplicação Spring Boot                                | `8080`          | `8080`             |
+| `DB_HOST`     | Host do PostgreSQL                                                 | `localhost`     | `db`               |
+| `DB_PORT`     | Porta do PostgreSQL (`5433` no host mapeada para `5432` no container) | `5433`       | `5432`             |
+| `DB_NAME`     | Nome do banco de dados                                             | `eventif`       | `eventif`          |
+| `DB_USER`     | Usuário do banco de dados                                          | `eventif_user`  | `eventif_user`     |
+| `DB_PASSWORD` | Senha do banco de dados (sobrescrever via `.env`/ambiente se desejar) | *(default local no compose/properties)* | *(herda do ambiente)* |
 
 ---
 
-## Como Rodar o Projeto Localmente
+## Como Subir o Projeto
 
-### 1. Clonar o repositório
+### Opção 1 — Execução completa com Docker Compose (Preferencial)
+
+Sobe o **PostgreSQL 16** (com `healthcheck`) e a **aplicação Spring Boot** (empacotada via `Dockerfile` multi-stage JDK 21 → JRE 21 Alpine):
+
 ```bash
 git clone https://github.com/GuilhermeVall/eventif_TJW.git
 cd eventif_TJW
+docker compose up --build
 ```
 
-### 2. Subir o banco de dados PostgreSQL via Docker Compose
+Para rodar em segundo plano:
 ```bash
-docker compose up -d
+docker compose up -d --build
 ```
 
-Verifique se o container `eventif-postgres` está rodando:
+### Opção 2 — Banco no Docker + Aplicação local (Maven / IDE)
+
+Útil durante o desenvolvimento com hot-reload:
+
+1. Suba apenas o PostgreSQL:
+   ```bash
+   docker compose up -d db
+   ```
+2. Execute a aplicação Spring Boot:
+   - **Windows (PowerShell):**
+     ```powershell
+     .\mvnw.cmd spring-boot:run
+     ```
+   - **Linux / macOS:**
+     ```bash
+     ./mvnw spring-boot:run
+     ```
+
+### URL de Acesso
+
+- **Aplicação web:** http://localhost:8080 (ou http://localhost:8080/eventos)
+
+### Comandos Úteis
+
 ```bash
-docker compose ps
+# Compilar e verificar o projeto sem subir o servidor
+./mvnw clean test-compile        # Linux/macOS
+.\mvnw.cmd clean test-compile    # Windows PowerShell
+
+# Ver logs dos containers
+docker compose logs -f
+
+# Parar os containers mantendo os dados do banco
+docker compose down
+
+# Parar os containers e limpar o volume de dados (reset do banco)
+docker compose down -v
 ```
-
-- O PostgreSQL fica acessível em `localhost:5433` (porta `5433` da máquina mapeada para a `5432` do container, evitando conflito com eventuais instalações locais).
-
-### 3. Compilar o projeto (opcional, para validar dependências)
-**Windows (PowerShell):**
-```powershell
-.\mvnw.cmd clean test-compile
-```
-
-**Linux / macOS:**
-```bash
-./mvnw clean test-compile
-```
-
-### 4. Executar a aplicação Spring Boot
-**Windows (PowerShell):**
-```powershell
-.\mvnw.cmd spring-boot:run
-```
-
-**Linux / macOS:**
-```bash
-./mvnw spring-boot:run
-```
-
-Ao iniciar:
-- O Hibernate (`spring.jpa.hibernate.ddl-auto=update`) cria/atualiza automaticamente as tabelas no PostgreSQL: `perfis`, `usuarios`, `usuario_perfis`, `categorias`, `eventos`, `atividades` e `inscricoes`.
-- A aplicação sobe em **`http://localhost:8080`**.
-
-> **Nota sobre o estado atual do projeto:** como o `spring-boot-starter-security` já está ativo e a configuração customizada (`SecurityFilterChain` + `DataInitializer`) ainda será adicionada na próxima etapa, ao acessar `http://localhost:8080` o Spring Security exibirá a tela padrão de login (usuário `user` e senha temporária impressa no console de inicialização).
 
 ---
 
-## Comandos Úteis
+## Usuários de Teste e Perfis (`RT04`)
 
-- **Parar os containers (mantendo os dados do banco):**
-  ```bash
-  docker compose down
-  ```
-- **Parar os containers e apagar o volume de dados do banco (reset limpo):**
-  ```bash
-  docker compose down -v
-  ```
-- **Ver logs do PostgreSQL:**
-  ```bash
-  docker compose logs -f db
-  ```
+> **Atenção (integração pendente com a Pessoa A):** os usuários iniciais serão criados automaticamente na subida pela classe `DataInitializer` (frente do Leonel). Assim que a branch de segurança e `DataInitializer` for integrada à `main`, preencha abaixo os e-mails e senhas exatos definidos no seed:
+
+| Perfil        | Role                 | E-mail de teste                     | Senha de teste       |
+|---------------|----------------------|-------------------------------------|----------------------|
+| Administrador | `ROLE_ADMIN`         | *(definir após merge do DataInitializer)* | *(definir após merge)* |
+| Organizador   | `ROLE_ORGANIZADOR`   | *(definir após merge do DataInitializer)* | *(definir após merge)* |
+| Participante  | `ROLE_PARTICIPANTE`  | *(definir após merge do DataInitializer)* | *(definir após merge)* |
+
+> *Enquanto o `SecurityFilterChain` customizado ainda não está integrado nesta branch, o Spring Security utiliza o login padrão (`user` + senha temporária impressa no console ao iniciar).*
 
 ---
 
-## Estrutura de Pacotes (`br.edu.ifce.eventif`)
+## Visão Geral da Estrutura do Projeto (`br.edu.ifce.eventif`)
 
 ```text
-src/main/java/br/edu/ifce/eventif/
-├── EventifApplication.java
-├── config/          # Configurações (ex.: Spring Security, DataInitializer)
-├── controller/      # Controllers MVC (Thymeleaf)
-├── model/           # Entidades JPA (Usuario, Perfil, Categoria, Evento, Atividade, Inscricao)
-│   └── enums/       # StatusEvento, TipoAtividade
-├── repository/      # Interfaces Spring Data JPA (consultas derivadas e paginação)
-└── service/         # Regras de negócio
+src/
+├── main/
+│   ├── java/br/edu/ifce/eventif/
+│   │   ├── EventifApplication.java
+│   │   ├── config/                # Configurações (Spring Security, DataInitializer — Pessoa A)
+│   │   ├── controller/            # Controllers MVC finos (CatalogoController, InscricaoController, CertificadoController)
+│   │   ├── model/                 # Entidades JPA (Usuario, Perfil, Categoria, Evento, Atividade, Inscricao)
+│   │   │   └── enums/             # StatusEvento, TipoAtividade
+│   │   ├── repository/            # Interfaces Spring Data JPA com consultas derivadas e Pageable
+│   │   └── service/               # Regras de negócio (CatalogoService, InscricaoService, CertificadoService)
+│   │       ├── dto/               # Records Java 21 (AtividadeResumo, EventoDetalhes, MinhaInscricaoResumo, DadosCertificado)
+│   │       └── exception/         # Exceções de domínio (RegraDeNegocioException, RecursoNaoEncontradoException)
+│   └── resources/
+│       ├── application.properties # Configuração Spring Boot + PostgreSQL via variáveis de ambiente
+│       └── templates/             # Views Thymeleaf (fragments/layout, eventos/, inscricoes/, certificados/)
+└── test/
+    └── java/br/edu/ifce/eventif/  # Testes automatizados (JUnit)
 ```
 
 ---
 
-## Estado Atual da Implementação
+## Requisitos e Extras — Status Atual
 
-- [x] Base Spring Boot **3.5.16** + Java 21 + Docker Compose (PostgreSQL 16 na porta `5433`)
-- [x] Enums (`StatusEvento`, `TipoAtividade`) e 6 entidades JPA com Bean Validation e restrição única `(usuario_id, atividade_id)`
-- [x] Repositórios Spring Data JPA com consultas derivadas e paginação (`Pageable`)
-- [ ] Segurança (`SecurityFilterChain`, `UserDetailsService`, `BCrypt`) e `DataInitializer`
-- [ ] Telas Thymeleaf, catálogo público, inscrições, CRUD de eventos/atividades, presença e certificado imprimível
-- [ ] `Dockerfile` multi-stage para empacotamento da aplicação
+### Requisitos Obrigatórios (Frente da Pessoa B concluída nesta branch)
+- [x] Modelagem das 6 entidades JPA, enums (`EnumType.STRING`), Bean Validation e restrição única `(usuario_id, atividade_id)`
+- [x] Repositórios Spring Data JPA com consultas derivadas e paginação (`RT02`)
+- [x] Regras de negócio `RN03`–`RN07` e isolamento por sessão `RS06` na camada `service`
+- [x] Catálogo público paginado com filtro por categoria (`RF09`), detalhes do evento com vagas (`RF10`), inscrição/cancelamento (`RF11`–`RF12`), "Minhas inscrições" (`RF13`) e certificado imprimível com `@media print` (`RF14`)
+- [x] `Dockerfile` multi-stage, `docker-compose.yml` completo (`db` + `app`), `.env.example` e `README.md` (`RT05`)
+- [ ] Integração da frente da Pessoa A (`SecurityFilterChain`, `UserDetailsService`, `BCrypt`, `DataInitializer`, cadastro/login, CRUD admin e CRUD organizador + presença)
+
+### Funcionalidades Extras (Opcionais)
+- [ ] **EX01** — Lista de espera com promoção automática no cancelamento *(pendente)*
+- [ ] **EX02** — Impedir inscrição em atividades com horários sobrepostos *(pendente)*
+- [ ] **EX03** — Certificado em PDF *(pendente — atualmente via impressão `@media print` do navegador)*
+- [ ] **EX04** — Testes automatizados (JUnit) de pelo menos 3 regras de negócio *(planejado após fechamento dos requisitos obrigatórios)*
