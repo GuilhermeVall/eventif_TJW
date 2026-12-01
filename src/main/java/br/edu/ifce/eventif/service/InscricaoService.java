@@ -7,6 +7,7 @@ import br.edu.ifce.eventif.model.enums.StatusEvento;
 import br.edu.ifce.eventif.repository.AtividadeRepository;
 import br.edu.ifce.eventif.repository.InscricaoRepository;
 import br.edu.ifce.eventif.repository.UsuarioRepository;
+import br.edu.ifce.eventif.service.dto.MinhaInscricaoResumo;
 import br.edu.ifce.eventif.service.exception.RecursoNaoEncontradoException;
 import br.edu.ifce.eventif.service.exception.RegraDeNegocioException;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -101,6 +102,24 @@ public class InscricaoService {
     public List<Inscricao> listarMinhasInscricoes(String emailParticipante) {
         Usuario participante = buscarUsuarioAutenticado(emailParticipante);
         return inscricaoRepository.findByUsuarioIdOrderByDataHoraDesc(participante.getId());
+    }
+
+    // RS06 + RF13: lista as inscrições do participante já com flags de cancelamento (RN06) e certificado (RN07) prontas para a view
+    @Transactional(readOnly = true)
+    public List<MinhaInscricaoResumo> listarMinhasInscricoesResumo(String emailParticipante) {
+        List<Inscricao> inscricoes = listarMinhasInscricoes(emailParticipante);
+        return inscricoes.stream()
+                .map(inscricao -> {
+                    // Inicializa associações LAZY dentro da transação para exibição segura no Thymeleaf
+                    Atividade atividade = inscricao.getAtividade();
+                    StatusEvento statusEvento = atividade.getEvento().getStatus();
+                    atividade.getEvento().getTitulo();
+
+                    boolean podeCancelar = podeCancelar(inscricao);
+                    boolean certificadoDisponivel = inscricao.isPresente() && statusEvento == StatusEvento.ENCERRADO;
+                    return new MinhaInscricaoResumo(inscricao, podeCancelar, certificadoDisponivel);
+                })
+                .toList();
     }
 
     // Calcula vagas restantes de uma atividade com base na capacidade total e inscrições registradas (RF10 / RN05)

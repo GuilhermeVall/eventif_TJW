@@ -53,6 +53,10 @@ public class CertificadoService {
             );
         }
 
+        // Inicializa associações LAZY exibidas no cabeçalho/rodapé do certificado imprimível
+        evento.getCategoria().getNome();
+        evento.getOrganizador().getNome();
+
         // RN07 (parte 2): exige presença confirmada (presente == true) em pelo menos uma atividade do evento
         List<Inscricao> inscricoesComPresenca = inscricaoRepository
                 .findByUsuarioIdAndAtividadeEventoIdAndPresenteTrue(participante.getId(), eventoId);
