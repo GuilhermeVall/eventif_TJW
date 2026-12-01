@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Meus Eventos')}"></head>
+
+<body class="d-flex flex-column min-vh-100 bg-body-tertiary">
+
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div th:replace="~{fragments/layout :: mensagens}"></div>
+
+<main class="container my-4 flex-grow-1">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
+        <div>
+            <h1 class="h3 mb-1">Meus Eventos</h1>
+            <p class="text-muted mb-0">Gerencie seus eventos, atividades, publicação e encerramento.</p>
+        </div>
+        <a th:href="@{/organizador/eventos/novo}" class="btn btn-success">
+            Novo Evento
+        </a>
+    </div>
+
+    <!-- Estado vazio quando o organizador ainda não cadastrou eventos -->
+    <div th:if="${#lists.isEmpty(eventos)}" class="card shadow-sm border-0 text-center p-5">
+        <p class="text-muted mb-3">Você ainda não possui eventos cadastrados.</p>
+        <div>
+            <a th:href="@{/organizador/eventos/novo}" class="btn btn-success btn-sm">Criar primeiro evento</a>
+        </div>
+    </div>
+
+    <!-- RF05 / RF06: Lista de eventos do organizador com status e ações -->
+    <div th:if="${!#lists.isEmpty(eventos)}" class="table-responsive bg-white rounded shadow-sm">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+            <tr>
+                <th>Título</th>
+                <th>Categoria</th>
+                <th>Período</th>
+                <th>Local</th>
+                <th class="text-center">Status</th>
+                <th class="text-end">Ações</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="evento : ${eventos}">
+                <td>
+                    <div class="fw-semibold" th:text="${evento.titulo}">Título do Evento</div>
+                </td>
+                <td>
+                    <span class="badge text-bg-light border text-dark" th:text="${evento.categoria.nome}">Categoria</span>
+                </td>
+                <td class="small text-nowrap">
+                    <span th:text="${#temporals.format(evento.dataInicio, 'dd/MM/yyyy')}">01/12/2026</span>
+                    a
+                    <span th:text="${#temporals.format(evento.dataFim, 'dd/MM/yyyy')}">03/12/2026</span>
+                </td>
+                <td class="small" th:text="${evento.local}">Auditório IFCE</td>
+                <td class="text-center">
+                    <span th:if="${evento.status.name() == 'RASCUNHO'}"
+                          class="badge text-bg-warning text-dark">RASCUNHO</span>
+                    <span th:if="${evento.status.name() == 'PUBLICADO'}"
+                          class="badge text-bg-success">PUBLICADO</span>
+                    <span th:if="${evento.status.name() == 'ENCERRADO'}"
+                          class="badge text-bg-dark">ENCERRADO</span>
+                </td>
+                <td class="text-end">
+                    <div class="d-inline-flex flex-wrap justify-content-end gap-1">
+                        <a th:href="@{/organizador/eventos/{id}/atividades(id=${evento.id})}"
+                           class="btn btn-outline-primary btn-sm">
+                            Atividades
+                        </a>
+
+                        <a th:href="@{/organizador/eventos/{id}/editar(id=${evento.id})}"
+                           class="btn btn-outline-secondary btn-sm">
+                            Editar
+                        </a>
+
+                        <!-- RF06: Publicar apenas quando RASCUNHO -->
+                        <form th:if="${evento.status.name() == 'RASCUNHO'}"
+                              th:action="@{/organizador/eventos/{id}/publicar(id=${evento.id})}"
+                              method="post"
+                              class="d-inline"
+                              onsubmit="return confirm('Deseja publicar este evento no catálogo público?');">
+                            <button type="submit" class="btn btn-success btn-sm">Publicar</button>
+                        </form>
+
+                        <!-- RF06: Encerrar apenas quando PUBLICADO -->
+                        <form th:if="${evento.status.name() == 'PUBLICADO'}"
+                              th:action="@{/organizador/eventos/{id}/encerrar(id=${evento.id})}"
+                              method="post"
+                              class="d-inline"
+                              onsubmit="return confirm('Deseja encerrar este evento? Após o encerramento ele não poderá ser editado e os certificados serão liberados.');">
+                            <button type="submit" class="btn btn-outline-dark btn-sm">Encerrar</button>
+                        </form>
+
+                        <!-- RF05: Excluir via POST com confirmação -->
+                        <form th:action="@{/organizador/eventos/{id}/excluir(id=${evento.id})}"
+                              method="post"
+                              class="d-inline"
+                              onsubmit="return confirm('Deseja realmente excluir este evento?');">
+                            <button type="submit" class="btn btn-outline-danger btn-sm">Excluir</button>
+                        </form>
+                    </div>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+
+</body>
+</html>

@@ -2,6 +2,7 @@ package br.edu.ifce.eventif.repository;
 
 import br.edu.ifce.eventif.model.Inscricao;
 import br.edu.ifce.eventif.model.enums.StatusEvento;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.List;
@@ -12,6 +13,13 @@ public interface InscricaoRepository extends JpaRepository<Inscricao, Long> {
 
     // Executa SELECT COUNT(*) para contar inscritos em uma atividade e calcular vagas restantes
     long countByAtividadeId(Long atividadeId);
+
+    // Conta o total de inscrições em todas as atividades de um evento (usado para validar exclusão segura do evento)
+    long countByAtividadeEventoId(Long eventoId);
+
+    // Lista inscritos de uma atividade em ordem alfabética já carregando o participante (evita N+1 e LazyInitializationException)
+    @EntityGraph(attributePaths = "usuario")
+    List<Inscricao> findByAtividadeIdOrderByUsuarioNomeAsc(Long atividadeId);
 
     // Verifica de forma eficiente se o usuário já possui inscrição na atividade (evita duplicidade)
     boolean existsByUsuarioIdAndAtividadeId(Long usuarioId, Long atividadeId);
