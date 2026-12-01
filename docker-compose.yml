@@ -7,9 +7,32 @@ services:
       POSTGRES_USER: ${DB_USER:-eventif_user}
       POSTGRES_PASSWORD: ${DB_PASSWORD:-eventif_pass}
     ports:
-      - "5433:5432"
+      - "${DB_PORT:-5433}:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-eventif_user} -d ${DB_NAME:-eventif}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: eventif-app
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      APP_PORT: 8080
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_NAME: ${DB_NAME:-eventif}
+      DB_USER: ${DB_USER:-eventif_user}
+      DB_PASSWORD: ${DB_PASSWORD:-eventif_pass}
+    ports:
+      - "${APP_PORT:-8080}:8080"
 
 volumes:
   pgdata:
