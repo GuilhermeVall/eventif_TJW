@@ -63,6 +63,7 @@ public class DataLoader implements CommandLineRunner {
 
         buscarOuCriarUsuario("Administrador EventIF", "admin@eventif.edu.br", admin);
         Usuario organizador = buscarOuCriarUsuario("Organizador EventIF", "organizador@eventif.edu.br", organizadorPerfil);
+        Usuario organizador2 = buscarOuCriarUsuario("Organizador Secundário", "organizador2@eventif.edu.br", organizadorPerfil);
         buscarOuCriarUsuario("Participante EventIF", "participante@eventif.edu.br", participante);
 
         Categoria tecnologia = buscarOuCriarCategoria("Tecnologia");
@@ -98,6 +99,14 @@ public class DataLoader implements CommandLineRunner {
                 hoje.minusDays(60), hoje.minusDays(59), StatusEvento.ENCERRADO, gestao, organizador,
                 new AtividadeSeed("Palestra: Extensão Universitária e Sociedade", TipoAtividade.PALESTRA,
                         "Profa. Ana Beatriz Lima", hoje.minusDays(60), LocalTime.of(9, 0), LocalTime.of(11, 0), 2, 80));
+
+        // Evento do 2º organizador: permite demonstrar e validar RS05 (HTTP 403 ao tentar alterar evento de terceiros)
+        criarEventoSeNaoExistir("Mostra de Projetos Integradores",
+                "Apresentação de projetos acadêmicos, protótipos e soluções desenvolvidas pelos estudantes do IFCE.",
+                "Laboratório de Inovação - Campus Fortaleza",
+                hoje.plusDays(20), hoje.plusDays(21), StatusEvento.PUBLICADO, tecnologia, organizador2,
+                new AtividadeSeed("Sessão de Prototipagem e Pitch", TipoAtividade.OFICINA,
+                        "Prof. Lucas Fernandes", hoje.plusDays(20), LocalTime.of(14, 0), LocalTime.of(17, 0), 3, 40));
 
         log.info("DataLoader concluído: perfis, usuários, categorias, eventos e atividades verificados/criados.");
     }

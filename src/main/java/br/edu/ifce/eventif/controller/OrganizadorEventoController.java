@@ -99,8 +99,15 @@ public class OrganizadorEventoController {
             RedirectAttributes redirectAttributes
     ) {
         if (bindingResult.hasErrors()) {
-            prepararModeloFormulario(model, eventoForm, id, true);
-            return "organizador/evento-form";
+            try {
+                // RS05: valida ownership mesmo quando há erros de validação no formulário
+                organizadorEventoService.buscarEventoDoOrganizador(id, authentication.getName());
+                prepararModeloFormulario(model, eventoForm, id, true);
+                return "organizador/evento-form";
+            } catch (RecursoNaoEncontradoException ex) {
+                redirectAttributes.addFlashAttribute("mensagemErro", ex.getMessage());
+                return "redirect:/organizador/eventos";
+            }
         }
 
         try {
