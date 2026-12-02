@@ -6,16 +6,20 @@ WORKDIR /app
 COPY pom.xml .
 RUN mvn dependency:go-offline -B
 
-# Copia o codigo-fonte e empacota o JAR executavel (testes rodam separadamente no CI/local)
+# Copia o codigo-fonte e empacota o JAR executavel do Spring Boot
 COPY src ./src
-RUN mvn clean package -DskipTests -B
+RUN mvn clean package -DskipTests -B && mv target/eventif-*.jar target/app.jar
 
-# Stage 2: Runtime enxuto com JRE 21 e usuario nao-root
+# Stage 2: Runtime enxuto com JRE 21, timezone America/Fortaleza e usuario nao-root
 FROM eclipse-temurin:21-jre-alpine
 WORKDIR /app
 
-RUN addgroup -S eventif && adduser -S eventif -G eventif
-COPY --from=build /app/target/*.jar app.jar
+RUN apk add --no-cache tzdata && \
+    addgroup -S eventif && adduser -S eventif -G eventif
+
+ENV TZ=America/Fortaleza
+
+COPY --from=build /app/target/app.jar app.jar
 RUN chown eventif:eventif app.jar
 
 USER eventif
