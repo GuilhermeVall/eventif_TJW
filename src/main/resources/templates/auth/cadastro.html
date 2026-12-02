@@ -1,20 +1,19 @@
 <!DOCTYPE html>
 <html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Cadastro - EventIF</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-</head>
-<body class="bg-light">
-<main class="container py-5">
+<head th:replace="~{fragments/layout :: head('Cadastro')}"></head>
+
+<body class="d-flex flex-column min-vh-100 bg-body-tertiary">
+
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div th:replace="~{fragments/layout :: mensagens}"></div>
+
+<main class="container my-5 flex-grow-1">
     <div class="row justify-content-center">
         <div class="col-md-7 col-lg-6">
-            <h1 class="h3 text-center mb-4">EventIF</h1>
-
-            <div class="card shadow-sm">
+            <div class="card shadow-sm border-0">
                 <div class="card-body p-4">
-                    <h2 class="h5 mb-3">Criar conta de participante</h2>
+                    <h1 class="h4 text-center mb-1">Criar conta de participante</h1>
+                    <p class="text-muted text-center small mb-4">Preencha seus dados para se inscrever nos eventos do IFCE.</p>
 
                     <div th:if="${#fields.hasErrors('${cadastro.*}')}" class="alert alert-danger" role="alert">
                         Corrija os campos destacados abaixo e tente novamente.
@@ -56,16 +55,19 @@
                             <div class="invalid-feedback" th:if="${#fields.hasErrors('confirmacaoValida')}" th:errors="*{confirmacaoValida}"></div>
                         </div>
 
-                        <button type="submit" class="btn btn-primary w-100">Cadastrar</button>
+                        <button type="submit" class="btn btn-success w-100">Cadastrar</button>
                     </form>
                 </div>
             </div>
 
             <p class="text-center mt-3 mb-0">
-                Já tem conta? <a th:href="@{/login}">Entrar</a>
+                Já tem conta? <a th:href="@{/login}" class="link-success">Entrar</a>
             </p>
         </div>
     </div>
 </main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+
 </body>
 </html>

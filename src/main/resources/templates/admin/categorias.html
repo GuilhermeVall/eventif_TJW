@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Administração — Categorias')}"></head>
+
+<body class="d-flex flex-column min-vh-100 bg-body-tertiary">
+
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div th:replace="~{fragments/layout :: mensagens}"></div>
+
+<main class="container my-4 flex-grow-1">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
+        <div>
+            <h1 class="h3 mb-1">Gerenciar Categorias</h1>
+            <p class="text-muted mb-0">Cadastre, edite ou remova categorias utilizadas na classificação dos eventos.</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a th:href="@{/admin/usuarios}" class="btn btn-outline-secondary btn-sm">Gerenciar Usuários</a>
+            <a th:href="@{/admin/categorias/nova}" class="btn btn-success btn-sm">Nova Categoria</a>
+        </div>
+    </div>
+
+    <div th:if="${#lists.isEmpty(categorias)}" class="card shadow-sm border-0 text-center p-5">
+        <p class="text-muted mb-3">Nenhuma categoria cadastrada no momento.</p>
+        <div>
+            <a th:href="@{/admin/categorias/nova}" class="btn btn-success btn-sm">Cadastrar primeira categoria</a>
+        </div>
+    </div>
+
+    <div th:if="${!#lists.isEmpty(categorias)}" class="table-responsive bg-white rounded shadow-sm">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+            <tr>
+                <th style="width: 90px;">ID</th>
+                <th>Nome</th>
+                <th class="text-end">Ações</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="categoria : ${categorias}">
+                <td class="text-muted small" th:text="${categoria.id}">1</td>
+                <td class="fw-semibold" th:text="${categoria.nome}">Tecnologia</td>
+                <td class="text-end">
+                    <div class="d-inline-flex gap-1">
+                        <a th:href="@{/admin/categorias/{id}/editar(id=${categoria.id})}"
+                           class="btn btn-outline-secondary btn-sm">
+                            Editar
+                        </a>
+                        <form th:action="@{/admin/categorias/{id}/excluir(id=${categoria.id})}"
+                              method="post"
+                              class="d-inline"
+                              onsubmit="return confirm('Deseja realmente excluir esta categoria?');">
+                            <button type="submit" class="btn btn-outline-danger btn-sm">Excluir</button>
+                        </form>
+                    </div>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+
+</body>
+</html>

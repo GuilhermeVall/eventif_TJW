@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${modoEdicao} ? 'Editar Categoria' : 'Nova Categoria')}"></head>
+
+<body class="d-flex flex-column min-vh-100 bg-body-tertiary">
+
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div th:replace="~{fragments/layout :: mensagens}"></div>
+
+<main class="container my-4 flex-grow-1">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <div>
+                    <h1 class="h3 mb-1" th:text="${modoEdicao} ? 'Editar Categoria' : 'Nova Categoria'">Nova Categoria</h1>
+                    <p class="text-muted mb-0"
+                       th:text="${modoEdicao} ? 'Atualize o nome da categoria selecionada.' : 'Informe o nome da nova categoria de eventos.'">
+                        Informe os dados da categoria.
+                    </p>
+                </div>
+                <a th:href="@{/admin/categorias}" class="btn btn-outline-secondary btn-sm">Voltar</a>
+            </div>
+
+            <div class="card shadow-sm border-0">
+                <div class="card-body p-4">
+                    <form th:action="${modoEdicao} ? @{/admin/categorias/{id}/editar(id=${categoriaId})} : @{/admin/categorias}"
+                          th:object="${categoriaForm}"
+                          method="post"
+                          novalidate>
+
+                        <div th:if="${#fields.hasErrors('*')}" class="alert alert-danger" role="alert">
+                            Corrija o campo destacado abaixo e tente novamente.
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="nome" class="form-label">Nome da categoria</label>
+                            <input type="text"
+                                   id="nome"
+                                   class="form-control"
+                                   th:field="*{nome}"
+                                   th:classappend="${#fields.hasErrors('nome')} ? 'is-invalid'"
+                                   placeholder="Ex.: Pesquisa e Extensão"
+                                   required
+                                   autofocus>
+                            <div class="invalid-feedback" th:if="${#fields.hasErrors('nome')}" th:errors="*{nome}"></div>
+                        </div>
+
+                        <div class="d-flex justify-content-end gap-2">
+                            <a th:href="@{/admin/categorias}" class="btn btn-outline-secondary">Voltar</a>
+                            <button type="submit"
+                                    class="btn btn-success"
+                                    th:text="${modoEdicao} ? 'Salvar alterações' : 'Criar categoria'">
+                                Salvar
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+
+</body>
+</html>
