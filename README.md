@@ -80,7 +80,7 @@ docker compose up -d --build
 ### Comandos Úteis
 
 ```bash
-# Compilar e rodar a suíte de testes automatizados (com o banco PostgreSQL ativo)
+# Compilar e rodar a suíte de testes automatizados (usa H2 em memória e Mockito, sem depender de banco externo)
 ./mvnw test                      # Linux/macOS
 .\mvnw.cmd test                  # Windows PowerShell
 
@@ -143,7 +143,9 @@ src/
 │       └── templates/             # Views Thymeleaf (fragments/layout.html, auth/, admin/, organizador/,
 │                                  # eventos/, inscricoes/, certificados/, error/403.html)
 └── test/
-    └── java/br/edu/ifce/eventif/  # EventifApplicationTests, OrganizadorFlowIntegrationTest, AdminFlowIntegrationTest
+    ├── java/br/edu/ifce/eventif/  # RegrasDeNegocioTest, OrganizadorFlowIntegrationTest, AdminFlowIntegrationTest, EventifApplicationTests
+    └── resources/
+        └── application.properties # H2 em memória (MODE=PostgreSQL) exclusivo para o escopo de teste
 ```
 
 ---
@@ -160,7 +162,9 @@ src/
 - [x] `Dockerfile` multi-stage, `docker-compose.yml` completo (`db` + `app`), `.env.example` e `README.md` (`RT05`)
 
 ### Funcionalidades Extras (Opcionais)
-- [x] **EX04** — Testes automatizados de integração com JUnit 5 + Spring Boot Test + MockMvc (`OrganizadorFlowIntegrationTest` e `AdminFlowIntegrationTest`), validando `RN02`, `RF03`–`RF08`, `RS04`–`RS05` (HTTP 403 em ownership/IDOR), binding de `LocalDateTime`, desmarcação de presenças e integração com `CatalogoService`, `InscricaoService` e `CertificadoService`.
+- [x] **EX04** — Testes automatizados com **JUnit 5 + Mockito + MockMvc** usando **H2 em memória** apenas no escopo de teste (`src/test/resources/application.properties`), executáveis sem banco externo via `./mvnw test` (Linux/macOS) ou `.\mvnw.cmd test` (Windows):
+  - **Testes unitários (`RegrasDeNegocioTest`):** `RN01` (impedir e-mail duplicado no cadastro público e criação com `BCrypt`/`ROLE_PARTICIPANTE`), `RN02` (`dataFim < dataInicio` em evento e `fim <= inicio` ou fora do período do evento em atividade), `RS05` (`AccessDeniedException` ao tentar editar/encerrar evento de outro organizador), `RN04` (impedir inscrição duplicada) e `RN05` (impedir inscrição sem vagas).
+  - **Testes de integração (`OrganizadorFlowIntegrationTest` e `AdminFlowIntegrationTest`):** autorização `RS04`/`RS05` (HTTP 403 em todas as rotas de terceiros e IDOR), `RF03`–`RF08`, binding de `LocalDateTime`, marcação/desmarcação de presenças e integração com `CatalogoService`, `InscricaoService` e `CertificadoService`.
 - [ ] **EX01** — Lista de espera com promoção automática no cancelamento *(pendente / não implementado)*
 - [ ] **EX02** — Impedir inscrição em atividades com horários sobrepostos *(pendente / não implementado)*
 - [ ] **EX03** — Certificado em PDF nativo *(pendente — emissão disponível via página imprimível `@media print` do navegador)*
