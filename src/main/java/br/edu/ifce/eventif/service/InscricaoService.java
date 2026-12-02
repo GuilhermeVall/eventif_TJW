@@ -22,6 +22,8 @@ import java.util.List;
 @Service
 public class InscricaoService {
 
+    private static final String ROLE_PARTICIPANTE = "ROLE_PARTICIPANTE";
+
     private final InscricaoRepository inscricaoRepository;
     private final AtividadeRepository atividadeRepository;
     private final UsuarioRepository usuarioRepository;
@@ -145,7 +147,7 @@ public class InscricaoService {
         return LocalDateTime.now().isBefore(inscricao.getAtividade().getInicio());
     }
 
-    // Busca e valida o usuário autenticado a partir do e-mail da sessão de segurança
+    // Busca e valida o usuário autenticado a partir do e-mail da sessão de segurança (RS06 + matriz de acesso)
     private Usuario buscarUsuarioAutenticado(String emailParticipante) {
         if (emailParticipante == null || emailParticipante.isBlank()) {
             throw new AccessDeniedException("É necessário estar autenticado para realizar esta operação.");
@@ -154,6 +156,12 @@ public class InscricaoService {
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Usuário autenticado não encontrado."));
         if (!usuario.isAtivo()) {
             throw new AccessDeniedException("Sua conta está inativa.");
+        }
+        // Defesa em profundidade (Matriz de acesso): apenas ROLE_PARTICIPANTE pode se inscrever/cancelar/ver inscrições
+        boolean possuiPerfilParticipante = usuario.getPerfis().stream()
+                .anyMatch(perfil -> ROLE_PARTICIPANTE.equals(perfil.getNome()));
+        if (!possuiPerfilParticipante) {
+            throw new AccessDeniedException("Apenas participantes podem realizar esta operação.");
         }
         return usuario;
     }

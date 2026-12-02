@@ -22,6 +22,8 @@ import java.util.List;
 @Service
 public class CertificadoService {
 
+    private static final String ROLE_PARTICIPANTE = "ROLE_PARTICIPANTE";
+
     private final EventoRepository eventoRepository;
     private final InscricaoRepository inscricaoRepository;
     private final UsuarioRepository usuarioRepository;
@@ -92,12 +94,15 @@ public class CertificadoService {
     @Transactional(readOnly = true)
     public List<Evento> listarEventosComCertificadoDisponivel(String emailParticipante) {
         Usuario participante = buscarUsuarioAutenticado(emailParticipante);
-        return inscricaoRepository
+        List<Evento> eventos = inscricaoRepository
                 .findByUsuarioIdAndPresenteTrueAndAtividadeEventoStatus(participante.getId(), StatusEvento.ENCERRADO)
                 .stream()
                 .map(inscricao -> inscricao.getAtividade().getEvento())
                 .distinct()
                 .toList();
+        // Inicializa o proxy LAZY de cada evento dentro da transação antes de entregar à view Thymeleaf
+        eventos.forEach(Evento::getTitulo);
+        return eventos;
     }
 
     // Gera um código simples e legível para identificação do certificado impresso
@@ -105,7 +110,7 @@ public class CertificadoService {
         return String.format("EVENTIF-E%d-U%d-%dH", eventoId, usuarioId, cargaHorariaTotal);
     }
 
-    // Busca e valida o usuário autenticado a partir do e-mail da sessão de segurança (RS06)
+    // Busca e valida o usuário autenticado a partir do e-mail da sessão de segurança (RS06 + matriz de acesso)
     private Usuario buscarUsuarioAutenticado(String emailParticipante) {
         if (emailParticipante == null || emailParticipante.isBlank()) {
             throw new AccessDeniedException("É necessário estar autenticado para acessar seu certificado.");
@@ -114,6 +119,12 @@ public class CertificadoService {
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Usuário autenticado não encontrado."));
         if (!usuario.isAtivo()) {
             throw new AccessDeniedException("Sua conta está inativa.");
+        }
+        // Defesa em profundidade (Matriz de acesso): apenas ROLE_PARTICIPANTE pode emitir certificados
+        boolean possuiPerfilParticipante = usuario.getPerfis().stream()
+                .anyMatch(perfil -> ROLE_PARTICIPANTE.equals(perfil.getNome()));
+        if (!possuiPerfilParticipante) {
+            throw new AccessDeniedException("Apenas participantes podem acessar certificados.");
         }
         return usuario;
     }

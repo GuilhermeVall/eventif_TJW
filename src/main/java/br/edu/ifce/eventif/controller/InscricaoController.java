@@ -33,7 +33,7 @@ public class InscricaoController {
     @GetMapping("/minhas")
     public String listarMinhasInscricoes(Principal principal, Model model) {
         // RS06: usuário obtido exclusivamente da sessão autenticada do Spring Security
-        String emailParticipante = principal.getName();
+        String emailParticipante = extrairEmailSessao(principal);
 
         model.addAttribute("inscricoes", inscricaoService.listarMinhasInscricoesResumo(emailParticipante));
         model.addAttribute("eventosCertificado", certificadoService.listarEventosComCertificadoDisponivel(emailParticipante));
@@ -49,7 +49,7 @@ public class InscricaoController {
             RedirectAttributes redirectAttributes
     ) {
         // RS06: nunca recebe usuarioId do formulário; usa apenas Principal da sessão
-        String emailParticipante = principal.getName();
+        String emailParticipante = extrairEmailSessao(principal);
 
         try {
             Inscricao inscricao = inscricaoService.inscrever(atividadeId, emailParticipante);
@@ -72,7 +72,7 @@ public class InscricaoController {
             Principal principal,
             RedirectAttributes redirectAttributes
     ) {
-        String emailParticipante = principal.getName();
+        String emailParticipante = extrairEmailSessao(principal);
 
         try {
             inscricaoService.cancelar(inscricaoId, emailParticipante);
@@ -82,5 +82,10 @@ public class InscricaoController {
         }
 
         return "redirect:/inscricoes/minhas";
+    }
+
+    // Extrai o e-mail da sessão sem risco de NullPointerException (se nulo, o service lança AccessDeniedException)
+    private String extrairEmailSessao(Principal principal) {
+        return (principal != null) ? principal.getName() : null;
     }
 }
