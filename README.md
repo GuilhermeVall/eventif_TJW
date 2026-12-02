@@ -4,62 +4,51 @@ Sistema web desenvolvido para a disciplina **Tópicos em Java para a Web** (IFCE
 
 ## Integrantes
 
-- **Leonel** (Pessoa A): segurança (`SecurityFilterChain`, `UserDetailsService`, `BCrypt`), `DataLoader` (`RT04`), autenticação e administração (`RF01`–`RF04`), CRUD de eventos/atividades, controle de presença (`RF05`–`RF08`, `RN02`, `RS05`) e testes de integração.
-- **Guilherme** (Pessoa B): modelagem JPA, repositórios e paginação (`RT02`), layout base, regras de negócio de inscrições e certificado (`RN03`–`RN07`, `RS06`), catálogo público, detalhes do evento, "Minhas inscrições", certificado imprimível (`RF09`–`RF14`), Docker e `README.md`.
+- **Guilherme** (Pessoa B): modelagem JPA, repositórios e paginação (`RT02`), regras de negócio de inscrições e certificado (`RN03`–`RN07`, `RS06`), catálogo público (`RF09`), detalhes do evento com vagas (`RF10`), inscrição/cancelamento (`RF11`–`RF12`), "Minhas inscrições" (`RF13`), certificado imprimível (`RF14`), Docker (`Dockerfile` + `docker-compose.yml`) e `README.md` (`RT05`).
+- **Leonel** (Pessoa A): segurança (`SecurityFilterChain`, `CustomUserDetailsService`, `BCrypt`, `RS01`–`RS05`, `RS07`), `DataLoader` (`RT04`), autenticação/cadastro (`RF01`–`RF02`, `RN01`), administração (`RF03`–`RF04`) e CRUD de eventos/atividades + controle de presença (`RF05`–`RF08`, `RN02`).
 
 ## Vídeo Explicativo
 
-- **Link do vídeo:** `[INSERIR_LINK_DO_VIDEO_AQUI]`
+- **Link do vídeo (máx. 10 min — YouTube não listado ou Google Drive):** `[INSERIR LINK DO VÍDEO ANTES DA TAG FINAL]`
 
 ---
 
 ## Pré-requisitos
 
-- **Docker** (24+) e **Docker Compose** (v2+) — *recomendado: sobe PostgreSQL 16 + aplicação Spring Boot sem precisar instalar Java ou banco localmente*
-- **Para execução local fora do container:** **Java 21 (JDK 21)** e **Git** *(o Maven já vem embutido via `./mvnw` / `.\mvnw.cmd`)*
-- **Banco de dados:** **PostgreSQL 16** (provisionado automaticamente pelo `docker-compose.yml`; H2 não é utilizado em produção/Docker)
+### Para execução com Docker (Preferencial — recomendada na avaliação)
+- **Docker** e **Docker Compose** (`docker compose version`)
+- **Git**
 
----
+> Não é necessário instalar Java, Maven ou PostgreSQL na máquina ao usar o Docker Compose: o `Dockerfile` multi-stage compila com **JDK 21** e empacota em **JRE 21 Alpine**, e o Compose sobe o **PostgreSQL 16** automaticamente.
 
-## Variáveis de Ambiente e Configurações
-
-O projeto utiliza variáveis de ambiente com **defaults locais seguros para desenvolvimento** definidos em `docker-compose.yml` e `src/main/resources/application.properties`. **Nunca versione arquivos `.env` reais nem credenciais reais no Git.**
-
-Um modelo pronto está disponível em [`.env.example`](.env.example). Caso queira personalizar localmente, copie-o para `.env` (ignorado pelo `.gitignore`):
-
-| Variável      | Descrição                                                             | Default (local)                         | No container `app`      |
-|---------------|-----------------------------------------------------------------------|-----------------------------------------|-------------------------|
-| `APP_PORT`    | Porta HTTP da aplicação Spring Boot                                   | `8080`                                  | `8080`                  |
-| `DB_HOST`     | Host do PostgreSQL                                                    | `localhost`                             | `db`                    |
-| `DB_PORT`     | Porta do PostgreSQL (`5433` no host mapeada para `5432` no container) | `5433`                                  | `5432`                  |
-| `DB_NAME`     | Nome do banco de dados                                                | `eventif`                               | `eventif`               |
-| `DB_USER`     | Usuário do banco de dados                                             | `eventif_user`                          | `eventif_user`          |
-| `DB_PASSWORD` | Senha do banco de dados (sobrescrever via `.env`/ambiente se desejar) | *(default local no compose/properties)* | *(herda do ambiente)*   |
+### Para execução local fora do container (opcional)
+- **Java 21 (JDK 21)** (`java -version`)
+- **Docker** (apenas para subir o serviço `db` com PostgreSQL 16 na porta `5433`)
+- *(O Maven já está incluso via `./mvnw` no Linux/macOS e `.\mvnw.cmd` no Windows)*
 
 ---
 
 ## Como Subir o Projeto
 
-### Opção 1 — Execução completa com Docker Compose (Preferencial)
+### Opção 1 — Tudo via Docker Compose (Preferencial)
 
-Sobe o **PostgreSQL 16** (com `healthcheck`) e a **aplicação Spring Boot** (empacotada automaticamente via `Dockerfile` multi-stage `maven:3.9-eclipse-temurin-21-alpine` → `eclipse-temurin:21-jre-alpine`, sem necessidade de rodar `mvn package` antes):
-
-```bash
-git clone https://github.com/GuilhermeVall/eventif_TJW.git
-cd eventif_TJW
-docker compose up --build
-```
-
-Para rodar em segundo plano:
-```bash
-docker compose up -d --build
-```
+1. Clone o repositório e entre na pasta:
+   ```bash
+   git clone https://github.com/GuilhermeVall/eventif_TJW.git
+   cd eventif_TJW
+   ```
+2. Suba o banco PostgreSQL e a aplicação Spring Boot com um único comando:
+   ```bash
+   docker compose up --build
+   ```
+   *(Nas próximas execuções, se não houver alteração no código, basta `docker compose up` — ou `docker compose up -d` para rodar em segundo plano.)*
+3. Aguarde o container `eventif-postgres` ficar saudável (`healthy`) e o Spring Boot iniciar (`Started EventifApplication`).
+4. Acesse no navegador:
+   - **URL de acesso:** http://localhost:8080 (ou http://localhost:8080/eventos)
 
 ### Opção 2 — Banco no Docker + Aplicação local (Maven / IDE)
 
-Útil durante o desenvolvimento com hot-reload:
-
-1. Suba apenas o PostgreSQL:
+1. Suba apenas o banco de dados PostgreSQL (porta `5433` no host → `5432` no container):
    ```bash
    docker compose up -d db
    ```
@@ -72,46 +61,62 @@ docker compose up -d --build
      ```bash
      ./mvnw spring-boot:run
      ```
-
-### URL de Acesso
-
-- **Aplicação web:** http://localhost:8080 (ou http://localhost:8080/eventos)
+3. Acesse no navegador:
+   - **URL de acesso:** http://localhost:8080
 
 ### Comandos Úteis
 
 ```bash
-# Compilar e rodar a suíte de testes automatizados (usa H2 em memória e Mockito, sem depender de banco externo)
-./mvnw test                      # Linux/macOS
+# Compilar e validar o projeto sem subir o servidor
+.\mvnw.cmd clean test-compile    # Windows PowerShell
+./mvnw clean test-compile        # Linux / macOS
+
+# Executar testes automatizados (JUnit)
 .\mvnw.cmd test                  # Windows PowerShell
+./mvnw test                      # Linux / macOS
 
-# Empacotar o JAR sem rodar testes
-./mvnw clean package -DskipTests # Linux/macOS
-.\mvnw.cmd clean package -DskipTests # Windows PowerShell
-
-# Ver logs dos containers
+# Ver logs dos containers (banco e aplicação)
 docker compose logs -f
 
-# Parar os containers mantendo os dados do banco
+# Parar os containers mantendo os dados no volume PostgreSQL
 docker compose down
 
-# Parar os containers e limpar o volume de dados (reset limpo do banco)
+# Parar os containers e apagar o volume de dados (reset limpo do banco)
 docker compose down -v
 ```
 
 ---
 
-## Usuários de Teste e Perfis (`RT04`)
+## Variáveis de Ambiente e Configurações
 
-Na inicialização, a classe `DataLoader` cria automaticamente (de forma idempotente, sem duplicar registros ao reiniciar) os 3 perfis (`ROLE_ADMIN`, `ROLE_ORGANIZADOR`, `ROLE_PARTICIPANTE`), 2 categorias (`Tecnologia` e `Gestão e Inovação`), **4 eventos de exemplo com atividades** e **4 usuários de teste** (senhas armazenadas com hash **BCrypt**):
+O `docker-compose.yml` e o `src/main/resources/application.properties` utilizam variáveis de ambiente com **defaults locais seguros para desenvolvimento** (nenhuma credencial real é versionada no Git).
 
-| Perfil          | Role                | E-mail de teste               | Senha de teste | Observação / Eventos iniciais |
-|-----------------|---------------------|-------------------------------|----------------|-------------------------------|
-| Administrador   | `ROLE_ADMIN`        | `admin@eventif.edu.br`        | `123456`       | Gestão de categorias (`/admin/categorias`) e usuários (`/admin/usuarios`) |
-| Organizador 1   | `ROLE_ORGANIZADOR`  | `organizador@eventif.edu.br`  | `123456`       | *Semana de Tecnologia do IFCE* (`PUBLICADO`), *Fórum de Gestão e Inovação* (`PUBLICADO`), *Encontro de Extensão e Cultura* (`ENCERRADO`) |
-| Organizador 2   | `ROLE_ORGANIZADOR`  | `organizador2@eventif.edu.br` | `123456`       | *Mostra de Projetos Integradores* (`PUBLICADO`) — usado para demonstrar **HTTP 403 (`RS05`)** ao tentar editar evento de outro organizador trocando o ID na URL |
-| Participante    | `ROLE_PARTICIPANTE` | `participante@eventif.edu.br` | `123456`       | Inscrição em atividades, cancelamento, "Minhas inscrições" e certificado |
+Um arquivo modelo está disponível em [`.env.example`](.env.example). Para sobrescrever valores localmente, copie-o para `.env` (já listado no `.gitignore`):
 
-> *Credenciais exclusivas para ambiente local de testes/avaliação, conforme exigido em `RT04` e Seção 10.3.*
+| Variável      | Descrição                                                            | Default (host local) | No container `app` |
+|---------------|----------------------------------------------------------------------|----------------------|--------------------|
+| `APP_PORT`    | Porta HTTP da aplicação Spring Boot                                  | `8080`               | `8080`             |
+| `DB_HOST`     | Host do PostgreSQL (`db` na rede interna `eventif-net` do Compose)   | `localhost`          | `db`               |
+| `DB_PORT`     | Porta do PostgreSQL (`5433` no host mapeada para `5432` no container)| `5433`               | `5432`             |
+| `DB_NAME`     | Nome do banco de dados                                               | `eventif`            | `eventif`          |
+| `DB_USER`     | Usuário do banco de dados                                            | `eventif_user`       | `eventif_user`     |
+| `DB_PASSWORD` | Senha do banco de dados (sobrescrever via `.env` ou ambiente)        | *(default local no compose/properties)* | *(herda do ambiente)* |
+| `TZ`          | Fuso horário dos containers (garante horários corretos em `RN06`)    | `America/Fortaleza`  | `America/Fortaleza`|
+
+---
+
+## Usuários de Teste e Perfis (`RT04` / `RS07`)
+
+Na inicialização da aplicação, a classe `DataLoader` cria automaticamente (de forma idempotente) os perfis, 2 categorias (`Tecnologia` e `Gestão e Inovação`), 3 eventos de exemplo com atividades (2 `PUBLICADO` e 1 `ENCERRADO`) e os usuários abaixo com senha criptografada via **BCrypt**:
+
+| Perfil                  | Role                | E-mail de teste               | Senha de teste |
+|-------------------------|---------------------|-------------------------------|----------------|
+| Administrador           | `ROLE_ADMIN`        | `admin@eventif.edu.br`        | `123456`       |
+| Organizador (Principal) | `ROLE_ORGANIZADOR`  | `organizador@eventif.edu.br`  | `123456`       |
+| Organizador Secundário* | `ROLE_ORGANIZADOR`  | `organizador2@eventif.edu.br` | `123456`       |
+| Participante            | `ROLE_PARTICIPANTE` | `participante@eventif.edu.br` | `123456`       |
+
+> *\*`organizador2@eventif.edu.br` é útil para testar a proteção de propriedade (`RS05`): tentar editar um evento do organizador principal trocando o `id` na URL retorna **HTTP 403**.*
 
 ---
 
@@ -123,48 +128,36 @@ src/
 │   ├── java/br/edu/ifce/eventif/
 │   │   ├── EventifApplication.java
 │   │   ├── config/                # SecurityConfig (SecurityFilterChain + BCrypt) e DataLoader (seed RT04)
-│   │   ├── controller/            # AuthController, AdminCategoriaController, AdminUsuarioController,
-│   │   │                          # OrganizadorEventoController, OrganizadorAtividadeController,
-│   │   │                          # CatalogoController, InscricaoController, CertificadoController
-│   │   ├── dto/                   # DTOs de formulários com Bean Validation (CadastroUsuarioDTO, CategoriaFormDTO,
-│   │   │                          # EventoFormDTO, AtividadeFormDTO)
+│   │   ├── controller/            # Controllers MVC finos (Auth, Catalogo, Inscricao, Certificado, OrganizadorEvento, OrganizadorAtividade)
+│   │   ├── dto/                   # DTOs de formulários com Bean Validation (CadastroUsuarioDTO, EventoFormDTO, AtividadeFormDTO)
 │   │   ├── exception/             # Exceções de autenticação/cadastro (EmailJaCadastradoException)
 │   │   ├── model/                 # Entidades JPA (Usuario, Perfil, Categoria, Evento, Atividade, Inscricao)
-│   │   │   └── enums/             # StatusEvento, TipoAtividade
-│   │   ├── repository/            # Interfaces Spring Data JPA (consultas derivadas, @EntityGraph e Pageable)
-│   │   └── service/               # Regras de negócio (CustomUserDetailsService, UsuarioService,
-│   │       │                      # AdminCategoriaService, AdminUsuarioService, OrganizadorEventoService,
-│   │       │                      # OrganizadorAtividadeService, CatalogoService, InscricaoService, CertificadoService)
-│   │       ├── dto/               # Records Java 21 (AtividadeResumo, EventoDetalhes, MinhaInscricaoResumo,
-│   │       │                      # DadosCertificado, OrganizadorAtividadeResumo, AdminUsuarioResumo)
+│   │   │   └── enums/             # StatusEvento (RASCUNHO, PUBLICADO, ENCERRADO), TipoAtividade (PALESTRA, MINICURSO, OFICINA)
+│   │   ├── repository/            # Interfaces Spring Data JPA com consultas derivadas e paginação (Pageable)
+│   │   └── service/               # Regras de negócio RN01–RN07 (Catalogo, Inscricao, Certificado, Usuario, CustomUserDetails, OrganizadorEvento, OrganizadorAtividade)
+│   │       ├── dto/               # Records Java 21 (AtividadeResumo, EventoDetalhes, MinhaInscricaoResumo, DadosCertificado, OrganizadorAtividadeResumo)
 │   │       └── exception/         # Exceções de domínio (RegraDeNegocioException, RecursoNaoEncontradoException)
 │   └── resources/
 │       ├── application.properties # Configuração Spring Boot + PostgreSQL via variáveis de ambiente
-│       └── templates/             # Views Thymeleaf (fragments/layout.html, auth/, admin/, organizador/,
-│                                  # eventos/, inscricoes/, certificados/, error/403.html)
+│       └── templates/             # Views Thymeleaf (fragments/layout, auth/, eventos/, inscricoes/, certificados/, organizador/, error/403)
 └── test/
-    ├── java/br/edu/ifce/eventif/  # RegrasDeNegocioTest, OrganizadorFlowIntegrationTest, AdminFlowIntegrationTest, EventifApplicationTests
-    └── resources/
-        └── application.properties # H2 em memória (MODE=PostgreSQL) exclusivo para o escopo de teste
+    └── java/br/edu/ifce/eventif/  # Testes automatizados JUnit (EventifApplicationTests, OrganizadorFlowIntegrationTest)
 ```
 
 ---
 
 ## Extras Implementados e Pendências
 
-### Requisitos Obrigatórios (Todos Implementados)
-- [x] Modelagem das 6 entidades JPA, enums (`EnumType.STRING`), Bean Validation (`RT03`) e restrição única `(usuario_id, atividade_id)`
-- [x] Repositórios Spring Data JPA com consultas derivadas, `@EntityGraph` e paginação (`RT02`)
-- [x] Segurança (`SecurityFilterChain`, `CustomUserDetailsService`, `BCrypt`, `CSRF`, página `error/403.html`), login/cadastro público (`RF01`–`RF02`, `RN01`) e `DataLoader` idempotente com 2 organizadores (`RT04`)
-- [x] Administração: CRUD de categorias (`RF03`) e gestão de usuários com concessão/revogação de `ROLE_ORGANIZADOR` (`RF04`)
-- [x] Organizador: CRUD de eventos próprios em `RASCUNHO` (`RF05`), publicação/encerramento (`RF06`), CRUD de atividades (`RF07`), lista de inscritos e marcação de presença em lote (`RF08`), validação de datas (`RN02`) e proteção de ownership com HTTP 403 (`RS05`)
-- [x] Participante e Catálogo: catálogo público paginado com filtro por categoria (`RF09`), detalhes do evento com vagas restantes (`RF10`), inscrição/cancelamento (`RF11`–`RF12`, `RN03`–`RN06`, `RS06`), "Minhas inscrições" (`RF13`) e certificado imprimível com `@media print` (`RF14`, `RN07`)
-- [x] `Dockerfile` multi-stage, `docker-compose.yml` completo (`db` + `app`), `.env.example` e `README.md` (`RT05`)
+### Requisitos Obrigatórios
+- [x] **Modelo JPA e Repositórios (`RT02`, `RT03`):** 6 entidades, enums em `EnumType.STRING`, Bean Validation, restrição única `(usuario_id, atividade_id)`, consultas derivadas e paginação com `Pageable`.
+- [x] **Segurança e Acesso (`RF01`, `RF02`, `RN01`, `RS01`–`RS03`, `RS07`, `RT04`):** `SecurityFilterChain`, `CustomUserDetailsService`, `BCryptPasswordEncoder`, login/cadastro próprio e `DataLoader`.
+- [x] **Organizador (`RF05`–`RF08`, `RN02`, `RS05`):** CRUD de eventos próprios, publicar/encerrar, CRUD de atividades, lista de inscritos/presença e bloqueio `403` para eventos de outro organizador.
+- [x] **Participante e Catálogo (`RF09`–`RF14`, `RN03`–`RN07`, `RS06`):** catálogo público paginado com filtro por categoria, detalhes do evento com vagas restantes, inscrição/cancelamento, "Minhas inscrições" e certificado imprimível (`@media print`).
+- [x] **Docker e Documentação (`RT05`):** `Dockerfile` multi-stage, `docker-compose.yml` completo (`db` + `app`), `.env.example` e `README.md`.
+- [ ] **Administração (`RF03`–`RF04`, Tela 10):** CRUD de categorias e concessão/remoção do perfil de organizador *(pendente de integração final da frente da Pessoa A)*.
 
 ### Funcionalidades Extras (Opcionais)
-- [x] **EX04** — Testes automatizados com **JUnit 5 + Mockito + MockMvc** usando **H2 em memória** apenas no escopo de teste (`src/test/resources/application.properties`), executáveis sem banco externo via `./mvnw test` (Linux/macOS) ou `.\mvnw.cmd test` (Windows):
-  - **Testes unitários (`RegrasDeNegocioTest`):** `RN01` (impedir e-mail duplicado no cadastro público e criação com `BCrypt`/`ROLE_PARTICIPANTE`), `RN02` (`dataFim < dataInicio` em evento e `fim <= inicio` ou fora do período do evento em atividade), `RS05` (`AccessDeniedException` ao tentar editar/encerrar evento de outro organizador), `RN04` (impedir inscrição duplicada) e `RN05` (impedir inscrição sem vagas).
-  - **Testes de integração (`OrganizadorFlowIntegrationTest` e `AdminFlowIntegrationTest`):** autorização `RS04`/`RS05` (HTTP 403 em todas as rotas de terceiros e IDOR), `RF03`–`RF08`, binding de `LocalDateTime`, marcação/desmarcação de presenças e integração com `CatalogoService`, `InscricaoService` e `CertificadoService`.
-- [ ] **EX01** — Lista de espera com promoção automática no cancelamento *(pendente / não implementado)*
-- [ ] **EX02** — Impedir inscrição em atividades com horários sobrepostos *(pendente / não implementado)*
-- [ ] **EX03** — Certificado em PDF nativo *(pendente — emissão disponível via página imprimível `@media print` do navegador)*
+- [ ] **EX01** — Lista de espera com promoção automática no cancelamento *(não implementado)*
+- [ ] **EX02** — Impedir inscrição em atividades com horários sobrepostos *(não implementado)*
+- [ ] **EX03** — Certificado em PDF *(não implementado — disponível via impressão `@media print` do navegador)*
+- [x] **EX04** — Testes automatizados (JUnit) de regras de negócio *(em andamento: testes de integração do fluxo do organizador já presentes; testes unitários de `RN03`–`RN07` planejados na próxima etapa)*

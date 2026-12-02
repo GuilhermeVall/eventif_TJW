@@ -33,8 +33,8 @@ public class CertificadoController {
             Model model,
             RedirectAttributes redirectAttributes
     ) {
-        // RS06: identifica o participante exclusivamente pela sessão autenticada
-        String emailParticipante = principal.getName();
+        // RS06: identifica o participante exclusivamente pela sessão autenticada (null-safe)
+        String emailParticipante = (principal != null) ? principal.getName() : null;
 
         try {
             DadosCertificado certificado = certificadoService.gerarCertificado(eventoId, emailParticipante);
