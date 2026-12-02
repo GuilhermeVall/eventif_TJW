@@ -6,6 +6,7 @@ services:
       POSTGRES_DB: ${DB_NAME:-eventif}
       POSTGRES_USER: ${DB_USER:-eventif_user}
       POSTGRES_PASSWORD: ${DB_PASSWORD:-eventif_pass}
+      TZ: America/Fortaleza
     ports:
       - "${DB_PORT:-5433}:5432"
     volumes:
@@ -15,6 +16,8 @@ services:
       interval: 5s
       timeout: 5s
       retries: 10
+    networks:
+      - eventif-net
 
   app:
     build:
@@ -31,8 +34,15 @@ services:
       DB_NAME: ${DB_NAME:-eventif}
       DB_USER: ${DB_USER:-eventif_user}
       DB_PASSWORD: ${DB_PASSWORD:-eventif_pass}
+      TZ: America/Fortaleza
     ports:
       - "${APP_PORT:-8080}:8080"
+    networks:
+      - eventif-net
 
 volumes:
   pgdata:
+
+networks:
+  eventif-net:
+    driver: bridge
