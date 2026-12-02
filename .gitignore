@@ -39,6 +39,7 @@ application-local.properties
 ### VS Code ###
 .vscode/
 
-### OS ###
+### OS e Logs ###
 .DS_Store
 Thumbs.db
+*.log
