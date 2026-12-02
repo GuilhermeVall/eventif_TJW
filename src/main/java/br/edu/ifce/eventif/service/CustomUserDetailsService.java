@@ -12,6 +12,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Locale;
 
 // Carrega o usuário pelo e-mail (login) e converte os perfis em authorities do Spring Security (RS02)
 @Service
@@ -27,8 +28,10 @@ public class CustomUserDetailsService implements UserDetailsService {
     @Override
     @Transactional(readOnly = true)
     public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException {
-        Usuario usuario = usuarioRepository.findByEmail(email)
-                .orElseThrow(() -> new UsernameNotFoundException("Usuário não encontrado: " + email));
+        String emailNormalizado = (email != null) ? email.trim().toLowerCase(Locale.ROOT) : "";
+
+        Usuario usuario = usuarioRepository.findByEmail(emailNormalizado)
+                .orElseThrow(() -> new UsernameNotFoundException("Usuário não encontrado: " + emailNormalizado));
 
         // O nome do Perfil já é salvo com prefixo ROLE_ (ex.: ROLE_ADMIN), então é usado exatamente como está;
         // assim hasRole("ADMIN") do SecurityConfig casa com a authority "ROLE_ADMIN"

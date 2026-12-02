@@ -58,8 +58,8 @@ public class AuthController {
             return "auth/cadastro";
         }
 
-        // RI03: mensagem de sucesso exibida na tela de login após o redirect
-        redirectAttributes.addFlashAttribute("sucesso", "Cadastro realizado com sucesso! Faça login para continuar.");
+        // RI03: mensagem de sucesso exibida na tela de login após o redirect usando o padrão do layout base
+        redirectAttributes.addFlashAttribute("mensagemSucesso", "Cadastro realizado com sucesso! Faça login para continuar.");
         return "redirect:/login";
     }
 

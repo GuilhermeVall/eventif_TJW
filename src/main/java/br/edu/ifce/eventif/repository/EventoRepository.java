@@ -25,4 +25,7 @@ public interface EventoRepository extends JpaRepository<Evento, Long> {
     // Lista os eventos de um organizador ordenados pela data de início e ID (carrega categoria junto evitando N+1)
     @EntityGraph(attributePaths = "categoria")
     List<Evento> findByOrganizadorIdOrderByDataInicioDescIdDesc(Long organizadorId);
+
+    // Verifica se há eventos associados a uma categoria antes de permitir sua exclusão pelo ADMIN (RF03)
+    boolean existsByCategoriaId(Long categoriaId);
 }
