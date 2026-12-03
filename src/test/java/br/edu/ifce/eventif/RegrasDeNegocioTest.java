@@ -202,6 +202,7 @@ class RegrasDeNegocioTest {
     @DisplayName("RN04: Deve impedir inscrição duplicada do mesmo participante na mesma atividade")
     void rn04DeveImpedirInscricaoDuplicada() {
         Usuario participante = criarUsuario(5L, "participante@eventif.edu.br");
+        participante.getPerfis().add(new Perfil(DataLoader.ROLE_PARTICIPANTE));
         Usuario dono = criarUsuario(2L, "organizador@eventif.edu.br");
         Evento evento = criarEvento(10L, StatusEvento.PUBLICADO, dono,
                 LocalDate.of(2026, 12, 10), LocalDate.of(2026, 12, 12));
@@ -220,6 +221,7 @@ class RegrasDeNegocioTest {
     @DisplayName("RN05: Deve impedir inscrição quando todas as vagas da atividade estiverem preenchidas")
     void rn05DeveImpedirInscricaoQuandoNaoHouverVagas() {
         Usuario participante = criarUsuario(5L, "participante@eventif.edu.br");
+        participante.getPerfis().add(new Perfil(DataLoader.ROLE_PARTICIPANTE));
         Usuario dono = criarUsuario(2L, "organizador@eventif.edu.br");
         Evento evento = criarEvento(10L, StatusEvento.PUBLICADO, dono,
                 LocalDate.of(2026, 12, 10), LocalDate.of(2026, 12, 12));

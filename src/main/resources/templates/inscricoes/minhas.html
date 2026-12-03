@@ -34,10 +34,17 @@
                         — <span th:text="${evento.local}">IFCE</span>
                     </small>
                 </div>
-                <a th:href="@{/certificados/eventos/{eventoId}(eventoId=${evento.id})}"
-                   class="btn btn-success btn-sm">
-                    Emitir certificado
-                </a>
+                <div class="d-flex gap-2">
+                    <a th:href="@{/certificados/eventos/{eventoId}(eventoId=${evento.id})}"
+                       class="btn btn-outline-success btn-sm">
+                        Visualizar
+                    </a>
+                    <!-- EX03: Download direto do certificado em PDF -->
+                    <a th:href="@{/certificados/eventos/{eventoId}/pdf(eventoId=${evento.id})}"
+                       class="btn btn-success btn-sm">
+                        Baixar PDF
+                    </a>
+                </div>
             </div>
         </div>
     </section>
