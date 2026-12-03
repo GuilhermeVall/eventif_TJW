@@ -161,6 +161,9 @@ public class DataLoader implements CommandLineRunner {
         Atividade palestraTaekwondo = buscarOuCriarAtividade(congressoEs, new AtividadeSeed(
                 "Palestra e Treino Prático de Taekwondo", TipoAtividade.PALESTRA,
                 "Prof. Guilherme Vall Felizardo", hoje.minusDays(88), LocalTime.of(10, 0), LocalTime.of(11, 0), 1, 60));
+        Atividade palestraDinosauria = buscarOuCriarAtividade(congressoEs, new AtividadeSeed(
+                "Origem e evolução do hábito herbívoro em Dinosauria", TipoAtividade.PALESTRA,
+                "MSc. Theo Ribeiro", hoje.minusDays(88), LocalTime.of(13, 0), LocalTime.of(15, 0), 2, 100));
         Atividade palestraCarreira = buscarOuCriarAtividade(congressoEs, new AtividadeSeed(
                 "Palestra de Encerramento: Carreira em Engenharia de Software", TipoAtividade.PALESTRA,
                 "Prof. Amauri", hoje.minusDays(88), LocalTime.of(16, 0), LocalTime.of(18, 0), 2, 150));
@@ -169,6 +172,7 @@ public class DataLoader implements CommandLineRunner {
         garantirInscricao(participante, oficinaDocker, true);
         garantirInscricao(participante, palestraLogistica, true);
         garantirInscricao(participante, palestraTaekwondo, true);
+        garantirInscricao(participante, palestraDinosauria, true);
         garantirInscricao(participante, palestraCarreira, false);
 
         // 5) Terceiro evento ENCERRADO (outra categoria e 2º organizador) com 100% de presença em 3 atividades (9h)
