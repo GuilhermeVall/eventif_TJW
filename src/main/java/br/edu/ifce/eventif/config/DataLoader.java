@@ -79,6 +79,7 @@ public class DataLoader implements CommandLineRunner {
 
         Categoria tecnologia = buscarOuCriarCategoria("Tecnologia");
         Categoria gestao = buscarOuCriarCategoria("Gestão e Inovação");
+        Categoria cienciaPesquisa = buscarOuCriarCategoria("Ciência e Pesquisa");
 
         // Datas relativas a hoje: eventos PUBLICADO sempre terão atividades futuras (inscrição/cancelamento liberados)
         LocalDate hoje = LocalDate.now();
@@ -135,6 +136,52 @@ public class DataLoader implements CommandLineRunner {
                 "Prof. Tiago Vasconcelos", hoje.minusDays(59), LocalTime.of(14, 0), LocalTime.of(18, 0), 4, 40));
         garantirInscricao(participante, palestraExtensao, true);
         garantirInscricao(participante, oficinaExtensao, false);
+        // Participante secundário inscrito sem presença no evento encerrado (demonstra bloqueio RN07)
+        garantirInscricao(participante2, palestraExtensao, false);
+
+        // 4) Segundo evento ENCERRADO com 4 atividades (3 com presença = 9h, 1 sem presença ignorada na soma)
+        Evento congressoEs = buscarOuCriarEvento(
+                "Congresso de Engenharia de Software do IFCE 2025",
+                "Congresso anual reunindo palestras, minicursos e oficinas sobre arquitetura, testes e DevOps.",
+                "Auditório Central - Campus Fortaleza",
+                hoje.minusDays(90), hoje.minusDays(88), StatusEvento.ENCERRADO, tecnologia, organizador
+        );
+        Atividade keynoteArq = buscarOuCriarAtividade(congressoEs, new AtividadeSeed(
+                "Keynote: Arquitetura Limpa em Aplicações Java", TipoAtividade.PALESTRA,
+                "Prof. Dr. Eduardo Cavalcante", hoje.minusDays(90), LocalTime.of(9, 0), LocalTime.of(11, 0), 2, 120));
+        Atividade minicursoJunit = buscarOuCriarAtividade(congressoEs, new AtividadeSeed(
+                "Minicurso: Testes Automatizados com JUnit 5 e Mockito", TipoAtividade.MINICURSO,
+                "Profa. Msc. Larissa Rocha", hoje.minusDays(90), LocalTime.of(14, 0), LocalTime.of(18, 0), 4, 40));
+        Atividade oficinaDocker = buscarOuCriarAtividade(congressoEs, new AtividadeSeed(
+                "Oficina: Containers com Docker e PostgreSQL", TipoAtividade.OFICINA,
+                "Eng. Bruno Silveira", hoje.minusDays(89), LocalTime.of(9, 0), LocalTime.of(12, 0), 3, 30));
+        Atividade palestraCarreira = buscarOuCriarAtividade(congressoEs, new AtividadeSeed(
+                "Palestra de Encerramento: Carreira em Engenharia de Software", TipoAtividade.PALESTRA,
+                "Esp. Renata Medeiros", hoje.minusDays(88), LocalTime.of(16, 0), LocalTime.of(18, 0), 2, 150));
+        garantirInscricao(participante, keynoteArq, true);
+        garantirInscricao(participante, minicursoJunit, true);
+        garantirInscricao(participante, oficinaDocker, true);
+        garantirInscricao(participante, palestraCarreira, false);
+
+        // 5) Terceiro evento ENCERRADO (outra categoria e 2º organizador) com 100% de presença em 3 atividades (9h)
+        Evento jornadaIa = buscarOuCriarEvento(
+                "Jornada de Ciência de Dados e IA 2025",
+                "Encontros práticos e palestras sobre aprendizado de máquina, análise exploratória e visualização de dados.",
+                "Bloco de Pesquisa - Campus Fortaleza",
+                hoje.minusDays(120), hoje.minusDays(119), StatusEvento.ENCERRADO, cienciaPesquisa, organizador2
+        );
+        Atividade palestraMl = buscarOuCriarAtividade(jornadaIa, new AtividadeSeed(
+                "Palestra: Introdução ao Aprendizado de Máquina", TipoAtividade.PALESTRA,
+                "Prof. Dr. Felipe Barros", hoje.minusDays(120), LocalTime.of(9, 0), LocalTime.of(11, 0), 2, 100));
+        Atividade minicursoPython = buscarOuCriarAtividade(jornadaIa, new AtividadeSeed(
+                "Minicurso: Análise Exploratória com Python", TipoAtividade.MINICURSO,
+                "Profa. Dra. Mariana Costa", hoje.minusDays(120), LocalTime.of(14, 0), LocalTime.of(18, 0), 4, 35));
+        Atividade oficinaDataviz = buscarOuCriarAtividade(jornadaIa, new AtividadeSeed(
+                "Oficina: Visualização de Dados na Prática", TipoAtividade.OFICINA,
+                "Msc. Gabriel Tavares", hoje.minusDays(119), LocalTime.of(9, 0), LocalTime.of(12, 0), 3, 30));
+        garantirInscricao(participante, palestraMl, true);
+        garantirInscricao(participante, minicursoPython, true);
+        garantirInscricao(participante, oficinaDataviz, true);
 
         // 4) Evento do 2º organizador: permite demonstrar e validar RS05 (HTTP 403 ao tentar alterar evento de terceiros)
         Evento mostraProjetos = buscarOuCriarEvento(
