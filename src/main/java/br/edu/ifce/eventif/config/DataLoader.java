@@ -155,12 +155,16 @@ public class DataLoader implements CommandLineRunner {
         Atividade oficinaDocker = buscarOuCriarAtividade(congressoEs, new AtividadeSeed(
                 "Oficina: Containers com Docker e PostgreSQL", TipoAtividade.OFICINA,
                 "Prof. Me. Hélio Lopes Alves", hoje.minusDays(89), LocalTime.of(9, 0), LocalTime.of(12, 0), 3, 30));
+        Atividade palestraLogistica = buscarOuCriarAtividade(congressoEs, new AtividadeSeed(
+                "Logística e Gestão para Computação", TipoAtividade.PALESTRA,
+                "Prof. Dr. Jean Mari Felizardo", hoje.minusDays(89), LocalTime.of(14, 0), LocalTime.of(16, 0), 2, 100));
         Atividade palestraCarreira = buscarOuCriarAtividade(congressoEs, new AtividadeSeed(
                 "Palestra de Encerramento: Carreira em Engenharia de Software", TipoAtividade.PALESTRA,
                 "Prof. Amauri", hoje.minusDays(88), LocalTime.of(16, 0), LocalTime.of(18, 0), 2, 150));
         garantirInscricao(participante, keynoteArq, true);
         garantirInscricao(participante, minicursoJunit, true);
         garantirInscricao(participante, oficinaDocker, true);
+        garantirInscricao(participante, palestraLogistica, true);
         garantirInscricao(participante, palestraCarreira, false);
 
         // 5) Terceiro evento ENCERRADO (outra categoria e 2º organizador) com 100% de presença em 3 atividades (9h)
