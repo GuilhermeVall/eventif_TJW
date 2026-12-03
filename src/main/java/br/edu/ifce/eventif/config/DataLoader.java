@@ -3,12 +3,15 @@ package br.edu.ifce.eventif.config;
 import br.edu.ifce.eventif.model.Atividade;
 import br.edu.ifce.eventif.model.Categoria;
 import br.edu.ifce.eventif.model.Evento;
+import br.edu.ifce.eventif.model.Inscricao;
 import br.edu.ifce.eventif.model.Perfil;
 import br.edu.ifce.eventif.model.Usuario;
 import br.edu.ifce.eventif.model.enums.StatusEvento;
 import br.edu.ifce.eventif.model.enums.TipoAtividade;
+import br.edu.ifce.eventif.repository.AtividadeRepository;
 import br.edu.ifce.eventif.repository.CategoriaRepository;
 import br.edu.ifce.eventif.repository.EventoRepository;
+import br.edu.ifce.eventif.repository.InscricaoRepository;
 import br.edu.ifce.eventif.repository.PerfilRepository;
 import br.edu.ifce.eventif.repository.UsuarioRepository;
 import org.slf4j.Logger;
@@ -22,7 +25,8 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 
-// Carga inicial de dados de teste (RT04/RS07). Idempotente: cada registro só é criado se ainda não existir.
+// Carga inicial de dados de teste (RT04/RS07) com cenários completos para demonstração de RN02–RN07 e RS05–RS06.
+// Totalmente idempotente: cada registro só é criado se ainda não existir, evitando duplicidade em reinicializações.
 @Component
 public class DataLoader implements CommandLineRunner {
 
@@ -32,83 +36,129 @@ public class DataLoader implements CommandLineRunner {
     public static final String ROLE_ORGANIZADOR = "ROLE_ORGANIZADOR";
     public static final String ROLE_ADMIN = "ROLE_ADMIN";
 
-    // Credenciais de teste apenas para ambiente local de desenvolvimento (a senha é gravada em BCrypt)
+    // Credenciais de teste apenas para ambiente local de desenvolvimento (gravadas em BCrypt conforme RS03)
     private static final String SENHA_PADRAO = "123456";
 
     private final PerfilRepository perfilRepository;
     private final UsuarioRepository usuarioRepository;
     private final CategoriaRepository categoriaRepository;
     private final EventoRepository eventoRepository;
+    private final AtividadeRepository atividadeRepository;
+    private final InscricaoRepository inscricaoRepository;
     private final PasswordEncoder passwordEncoder;
 
     public DataLoader(PerfilRepository perfilRepository,
                       UsuarioRepository usuarioRepository,
                       CategoriaRepository categoriaRepository,
                       EventoRepository eventoRepository,
+                      AtividadeRepository atividadeRepository,
+                      InscricaoRepository inscricaoRepository,
                       PasswordEncoder passwordEncoder) {
         this.perfilRepository = perfilRepository;
         this.usuarioRepository = usuarioRepository;
         this.categoriaRepository = categoriaRepository;
         this.eventoRepository = eventoRepository;
+        this.atividadeRepository = atividadeRepository;
+        this.inscricaoRepository = inscricaoRepository;
         this.passwordEncoder = passwordEncoder;
     }
 
-    // Uma única transação: entidades permanecem gerenciadas e as coleções LAZY (perfis) podem ser alteradas com segurança
+    // Uma única transação: entidades permanecem gerenciadas e as coleções LAZY podem ser manipuladas com segurança
     @Override
     @Transactional
     public void run(String... args) {
-        Perfil participante = buscarOuCriarPerfil(ROLE_PARTICIPANTE);
-        Perfil organizadorPerfil = buscarOuCriarPerfil(ROLE_ORGANIZADOR);
-        Perfil admin = buscarOuCriarPerfil(ROLE_ADMIN);
+        Perfil perfilParticipante = buscarOuCriarPerfil(ROLE_PARTICIPANTE);
+        Perfil perfilOrganizador = buscarOuCriarPerfil(ROLE_ORGANIZADOR);
+        Perfil perfilAdmin = buscarOuCriarPerfil(ROLE_ADMIN);
 
-        buscarOuCriarUsuario("Administrador EventIF", "admin@eventif.edu.br", admin);
-        Usuario organizador = buscarOuCriarUsuario("Organizador EventIF", "organizador@eventif.edu.br", organizadorPerfil);
-        Usuario organizador2 = buscarOuCriarUsuario("Organizador Secundário", "organizador2@eventif.edu.br", organizadorPerfil);
-        buscarOuCriarUsuario("Participante EventIF", "participante@eventif.edu.br", participante);
+        buscarOuCriarUsuario("Administrador EventIF", "admin@eventif.edu.br", perfilAdmin);
+        Usuario organizador = buscarOuCriarUsuario("Organizador EventIF", "organizador@eventif.edu.br", perfilOrganizador);
+        Usuario organizador2 = buscarOuCriarUsuario("Organizador Secundário", "organizador2@eventif.edu.br", perfilOrganizador);
+        Usuario participante = buscarOuCriarUsuario("Participante EventIF", "participante@eventif.edu.br", perfilParticipante);
+        Usuario participante2 = buscarOuCriarUsuario("Participante Secundário", "participante2@eventif.edu.br", perfilParticipante);
 
         Categoria tecnologia = buscarOuCriarCategoria("Tecnologia");
         Categoria gestao = buscarOuCriarCategoria("Gestão e Inovação");
 
-        // Datas relativas a hoje: os eventos PUBLICADO sempre terão atividades futuras (inscrição liberada)
+        // Datas relativas a hoje: eventos PUBLICADO sempre terão atividades futuras (inscrição/cancelamento liberados)
         LocalDate hoje = LocalDate.now();
 
-        criarEventoSeNaoExistir("Semana de Tecnologia do IFCE",
+        // 1) Evento PUBLICADO principal: atividades com vagas abertas (RN04/RN06) + 1 atividade lotada (RN05)
+        Evento semanaTech = buscarOuCriarEvento(
+                "Semana de Tecnologia do IFCE",
                 "Evento com palestras, minicursos e oficinas sobre desenvolvimento de software, nuvem e inteligência artificial.",
                 "Auditório Principal - Campus Fortaleza",
-                hoje.plusDays(10), hoje.plusDays(12), StatusEvento.PUBLICADO, tecnologia, organizador,
-                new AtividadeSeed("Abertura: O Futuro do Desenvolvimento com IA", TipoAtividade.PALESTRA,
-                        "Profa. Dra. Helena Albuquerque", hoje.plusDays(10), LocalTime.of(9, 0), LocalTime.of(11, 0), 2, 100),
-                new AtividadeSeed("Minicurso de Spring Boot e Thymeleaf", TipoAtividade.MINICURSO,
-                        "Prof. Carlos Menezes", hoje.plusDays(10), LocalTime.of(14, 0), LocalTime.of(18, 0), 4, 30),
-                new AtividadeSeed("Oficina de Docker na Prática", TipoAtividade.OFICINA,
-                        "Eng. Rafael Nogueira", hoje.plusDays(11), LocalTime.of(9, 0), LocalTime.of(12, 0), 3, 20));
+                hoje.plusDays(10), hoje.plusDays(12), StatusEvento.PUBLICADO, tecnologia, organizador
+        );
+        buscarOuCriarAtividade(semanaTech, new AtividadeSeed(
+                "Abertura: O Futuro do Desenvolvimento com IA", TipoAtividade.PALESTRA,
+                "Profa. Dra. Helena Albuquerque", hoje.plusDays(10), LocalTime.of(9, 0), LocalTime.of(11, 0), 2, 100));
+        buscarOuCriarAtividade(semanaTech, new AtividadeSeed(
+                "Minicurso de Spring Boot e Thymeleaf", TipoAtividade.MINICURSO,
+                "Prof. Carlos Menezes", hoje.plusDays(10), LocalTime.of(14, 0), LocalTime.of(18, 0), 4, 30));
+        buscarOuCriarAtividade(semanaTech, new AtividadeSeed(
+                "Oficina de Docker na Prática", TipoAtividade.OFICINA,
+                "Eng. Rafael Nogueira", hoje.plusDays(11), LocalTime.of(9, 0), LocalTime.of(12, 0), 3, 20));
+        // Atividade com 1 vaga já ocupada por participante2 -> exibe "Esgotada" (0/1) para demonstrar RN05
+        Atividade oficinaLotada = buscarOuCriarAtividade(semanaTech, new AtividadeSeed(
+                "Oficina Exclusiva de Arquitetura em Nuvem", TipoAtividade.OFICINA,
+                "Prof. Diego Bezerra", hoje.plusDays(11), LocalTime.of(14, 0), LocalTime.of(16, 0), 2, 1));
+        garantirInscricao(participante2, oficinaLotada, false);
 
-        criarEventoSeNaoExistir("Fórum de Gestão e Inovação",
+        // 2) Segundo evento PUBLICADO (outra categoria para demonstrar filtro do catálogo RF09)
+        Evento forumGestao = buscarOuCriarEvento(
+                "Fórum de Gestão e Inovação",
                 "Debates sobre empreendedorismo, gestão de projetos e inovação no setor público e privado.",
                 "Centro de Convenções - Campus Maracanaú",
-                hoje.plusDays(30), hoje.plusDays(31), StatusEvento.PUBLICADO, gestao, organizador,
-                new AtividadeSeed("Palestra: Inovação Aberta nas Organizações", TipoAtividade.PALESTRA,
-                        "Prof. Marcos Vinícius Teixeira", hoje.plusDays(30), LocalTime.of(10, 0), LocalTime.of(12, 0), 2, 150),
-                new AtividadeSeed("Oficina de Metodologias Ágeis", TipoAtividade.OFICINA,
-                        "Msc. Juliana Prado", hoje.plusDays(31), LocalTime.of(14, 0), LocalTime.of(17, 0), 3, 25));
+                hoje.plusDays(30), hoje.plusDays(31), StatusEvento.PUBLICADO, gestao, organizador
+        );
+        buscarOuCriarAtividade(forumGestao, new AtividadeSeed(
+                "Palestra: Inovação Aberta nas Organizações", TipoAtividade.PALESTRA,
+                "Prof. Marcos Vinícius Teixeira", hoje.plusDays(30), LocalTime.of(10, 0), LocalTime.of(12, 0), 2, 150));
+        buscarOuCriarAtividade(forumGestao, new AtividadeSeed(
+                "Oficina de Metodologias Ágeis", TipoAtividade.OFICINA,
+                "Msc. Juliana Prado", hoje.plusDays(31), LocalTime.of(14, 0), LocalTime.of(17, 0), 3, 25));
 
-        // Evento encerrado (passado): útil para testar o filtro do catálogo e o fluxo de certificado
-        criarEventoSeNaoExistir("Encontro de Extensão e Cultura (edição anterior)",
+        // 3) Evento ENCERRADO com 2 atividades e inscrições do participante (1 presente=true, 1 presente=false)
+        // Demonstra RF13 ("Minhas inscrições") e RF14/RN07 (certificado soma apenas a carga horária com presença: 2h)
+        Evento encontroExtensao = buscarOuCriarEvento(
+                "Encontro de Extensão e Cultura (edição anterior)",
                 "Edição passada do encontro de extensão, mantida para consulta e emissão de certificados.",
                 "Biblioteca Central - Campus Fortaleza",
-                hoje.minusDays(60), hoje.minusDays(59), StatusEvento.ENCERRADO, gestao, organizador,
-                new AtividadeSeed("Palestra: Extensão Universitária e Sociedade", TipoAtividade.PALESTRA,
-                        "Profa. Ana Beatriz Lima", hoje.minusDays(60), LocalTime.of(9, 0), LocalTime.of(11, 0), 2, 80));
+                hoje.minusDays(60), hoje.minusDays(59), StatusEvento.ENCERRADO, gestao, organizador
+        );
+        Atividade palestraExtensao = buscarOuCriarAtividade(encontroExtensao, new AtividadeSeed(
+                "Palestra: Extensão Universitária e Sociedade", TipoAtividade.PALESTRA,
+                "Profa. Ana Beatriz Lima", hoje.minusDays(60), LocalTime.of(9, 0), LocalTime.of(11, 0), 2, 80));
+        Atividade oficinaExtensao = buscarOuCriarAtividade(encontroExtensao, new AtividadeSeed(
+                "Oficina: Elaboração de Projetos de Extensão", TipoAtividade.OFICINA,
+                "Prof. Tiago Vasconcelos", hoje.minusDays(59), LocalTime.of(14, 0), LocalTime.of(18, 0), 4, 40));
+        garantirInscricao(participante, palestraExtensao, true);
+        garantirInscricao(participante, oficinaExtensao, false);
 
-        // Evento do 2º organizador: permite demonstrar e validar RS05 (HTTP 403 ao tentar alterar evento de terceiros)
-        criarEventoSeNaoExistir("Mostra de Projetos Integradores",
+        // 4) Evento do 2º organizador: permite demonstrar e validar RS05 (HTTP 403 ao tentar alterar evento de terceiros)
+        Evento mostraProjetos = buscarOuCriarEvento(
+                "Mostra de Projetos Integradores",
                 "Apresentação de projetos acadêmicos, protótipos e soluções desenvolvidas pelos estudantes do IFCE.",
                 "Laboratório de Inovação - Campus Fortaleza",
-                hoje.plusDays(20), hoje.plusDays(21), StatusEvento.PUBLICADO, tecnologia, organizador2,
-                new AtividadeSeed("Sessão de Prototipagem e Pitch", TipoAtividade.OFICINA,
-                        "Prof. Lucas Fernandes", hoje.plusDays(20), LocalTime.of(14, 0), LocalTime.of(17, 0), 3, 40));
+                hoje.plusDays(20), hoje.plusDays(21), StatusEvento.PUBLICADO, tecnologia, organizador2
+        );
+        buscarOuCriarAtividade(mostraProjetos, new AtividadeSeed(
+                "Sessão de Prototipagem e Pitch", TipoAtividade.OFICINA,
+                "Prof. Lucas Fernandes", hoje.plusDays(20), LocalTime.of(14, 0), LocalTime.of(17, 0), 3, 40));
 
-        log.info("DataLoader concluído: perfis, usuários, categorias, eventos e atividades verificados/criados.");
+        // 5) Evento em RASCUNHO: oculto do catálogo público (RF09), pronto para testar publicação (RF06) e bloqueio RN03
+        Evento simposioRascunho = buscarOuCriarEvento(
+                "Simpósio de Segurança da Informação (Rascunho)",
+                "Evento em preparação sobre segurança em aplicações web, autenticação e boas práticas.",
+                "Sala de Seminários - Campus Fortaleza",
+                hoje.plusDays(45), hoje.plusDays(46), StatusEvento.RASCUNHO, tecnologia, organizador
+        );
+        buscarOuCriarAtividade(simposioRascunho, new AtividadeSeed(
+                "Palestra: Fundamentos de Spring Security", TipoAtividade.PALESTRA,
+                "Profa. Camila Nogueira", hoje.plusDays(45), LocalTime.of(10, 0), LocalTime.of(12, 0), 2, 50));
+
+        log.info("DataLoader concluído: perfis, usuários, categorias, eventos, atividades e inscrições de demonstração verificados/criados.");
     }
 
     // Busca o perfil pelo nome; se não existir, cria e persiste
@@ -137,54 +187,77 @@ public class DataLoader implements CommandLineRunner {
         });
     }
 
-    // Cria o evento (com atividades via cascade) somente se não houver outro com o mesmo título
-    private void criarEventoSeNaoExistir(String titulo, String descricao, String local,
-                                         LocalDate dataInicio, LocalDate dataFim, StatusEvento status,
-                                         Categoria categoria, Usuario organizador, AtividadeSeed... atividades) {
-        boolean existe = eventoRepository.findAll().stream()
-                .anyMatch(e -> e.getTitulo().equalsIgnoreCase(titulo));
-        if (existe) {
+    // Busca o evento pelo título ignorando maiúsculas/minúsculas; se não existir, valida RN02 e persiste
+    private Evento buscarOuCriarEvento(String titulo, String descricao, String local,
+                                       LocalDate dataInicio, LocalDate dataFim, StatusEvento status,
+                                       Categoria categoria, Usuario organizador) {
+        return eventoRepository.findAll().stream()
+                .filter(e -> e.getTitulo().equalsIgnoreCase(titulo))
+                .findFirst()
+                .orElseGet(() -> {
+                    // RN02: o evento não pode terminar antes de começar
+                    if (dataFim.isBefore(dataInicio)) {
+                        throw new IllegalStateException("RN02: dataFim anterior a dataInicio no evento '" + titulo + "'");
+                    }
+
+                    Evento evento = new Evento();
+                    evento.setTitulo(titulo);
+                    evento.setDescricao(descricao);
+                    evento.setLocal(local);
+                    evento.setDataInicio(dataInicio);
+                    evento.setDataFim(dataFim);
+                    evento.setStatus(status);
+                    evento.setCategoria(categoria);
+                    evento.setOrganizador(organizador);
+
+                    Evento salvo = eventoRepository.save(evento);
+                    log.info("Criado evento '{}' ({})", titulo, status);
+                    return salvo;
+                });
+    }
+
+    // Busca atividade pelo título dentro do evento; se não existir, valida RN02 e persiste
+    private Atividade buscarOuCriarAtividade(Evento evento, AtividadeSeed seed) {
+        return atividadeRepository.findByEventoIdOrderByInicioAsc(evento.getId()).stream()
+                .filter(a -> a.getTitulo().equalsIgnoreCase(seed.titulo()))
+                .findFirst()
+                .orElseGet(() -> {
+                    LocalDateTime inicio = LocalDateTime.of(seed.dia(), seed.horaInicio());
+                    LocalDateTime fim = LocalDateTime.of(seed.dia(), seed.horaFim());
+
+                    // RN02: fim > inicio e atividade dentro do período do evento
+                    if (!fim.isAfter(inicio)
+                            || seed.dia().isBefore(evento.getDataInicio())
+                            || seed.dia().isAfter(evento.getDataFim())) {
+                        throw new IllegalStateException("RN02: horários inválidos na atividade '" + seed.titulo() + "'");
+                    }
+
+                    Atividade atividade = new Atividade();
+                    atividade.setTitulo(seed.titulo());
+                    atividade.setTipo(seed.tipo());
+                    atividade.setMinistrante(seed.ministrante());
+                    atividade.setInicio(inicio);
+                    atividade.setFim(fim);
+                    atividade.setCargaHoraria(seed.cargaHoraria());
+                    atividade.setVagas(seed.vagas());
+                    atividade.setEvento(evento);
+
+                    Atividade salva = atividadeRepository.save(atividade);
+                    log.info("Criada atividade '{}' no evento '{}'", seed.titulo(), evento.getTitulo());
+                    return salva;
+                });
+    }
+
+    // Cria inscrição de demonstração apenas se ainda não existir o par (usuario_id, atividade_id)
+    private void garantirInscricao(Usuario usuario, Atividade atividade, boolean presente) {
+        if (inscricaoRepository.existsByUsuarioIdAndAtividadeId(usuario.getId(), atividade.getId())) {
             return;
         }
-
-        // RN02: o evento não pode terminar antes de começar
-        if (dataFim.isBefore(dataInicio)) {
-            throw new IllegalStateException("RN02: dataFim anterior a dataInicio no evento '" + titulo + "'");
-        }
-
-        Evento evento = new Evento();
-        evento.setTitulo(titulo);
-        evento.setDescricao(descricao);
-        evento.setLocal(local);
-        evento.setDataInicio(dataInicio);
-        evento.setDataFim(dataFim);
-        evento.setStatus(status);
-        evento.setCategoria(categoria);
-        evento.setOrganizador(organizador);
-
-        for (AtividadeSeed seed : atividades) {
-            LocalDateTime inicio = LocalDateTime.of(seed.dia(), seed.horaInicio());
-            LocalDateTime fim = LocalDateTime.of(seed.dia(), seed.horaFim());
-
-            // RN02: fim > inicio e atividade dentro do período do evento
-            if (!fim.isAfter(inicio) || seed.dia().isBefore(dataInicio) || seed.dia().isAfter(dataFim)) {
-                throw new IllegalStateException("RN02: horários inválidos na atividade '" + seed.titulo() + "'");
-            }
-
-            Atividade atividade = new Atividade();
-            atividade.setTitulo(seed.titulo());
-            atividade.setTipo(seed.tipo());
-            atividade.setMinistrante(seed.ministrante());
-            atividade.setInicio(inicio);
-            atividade.setFim(fim);
-            atividade.setCargaHoraria(seed.cargaHoraria());
-            atividade.setVagas(seed.vagas());
-            atividade.setEvento(evento);
-            evento.getAtividades().add(atividade);
-        }
-
-        eventoRepository.save(evento);
-        log.info("Criado evento '{}' ({}) com {} atividade(s)", titulo, status, atividades.length);
+        Inscricao inscricao = new Inscricao(usuario, atividade);
+        inscricao.setPresente(presente);
+        inscricaoRepository.save(inscricao);
+        log.info("Criada inscrição de demonstração para '{}' na atividade '{}' (presente={})",
+                usuario.getEmail(), atividade.getTitulo(), presente);
     }
 
     // Dados de uma atividade de teste (record interno apenas para deixar a carga legível)

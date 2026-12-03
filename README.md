@@ -107,16 +107,17 @@ Um arquivo modelo está disponível em [`.env.example`](.env.example). Para sobr
 
 ## Usuários de Teste e Perfis (`RT04` / `RS07`)
 
-Na inicialização da aplicação, a classe `DataLoader` cria automaticamente (de forma idempotente) os perfis, 2 categorias (`Tecnologia` e `Gestão e Inovação`), 3 eventos de exemplo com atividades (2 `PUBLICADO` e 1 `ENCERRADO`) e os usuários abaixo com senha criptografada via **BCrypt**:
+Na inicialização da aplicação, a classe `DataLoader` cria automaticamente (de forma idempotente) os perfis, 2 categorias (`Tecnologia` e `Gestão e Inovação`), 5 eventos de exemplo cobrindo `PUBLICADO`, `ENCERRADO` e `RASCUNHO` (incluindo atividade com vagas esgotadas para demonstrar `RN05` e inscrições com/sem presença no evento encerrado para demonstrar `RF13` e `RF14`/`RN07`) e os usuários abaixo com senha criptografada via **BCrypt**:
 
-| Perfil                  | Role                | E-mail de teste               | Senha de teste |
-|-------------------------|---------------------|-------------------------------|----------------|
-| Administrador           | `ROLE_ADMIN`        | `admin@eventif.edu.br`        | `123456`       |
-| Organizador (Principal) | `ROLE_ORGANIZADOR`  | `organizador@eventif.edu.br`  | `123456`       |
-| Organizador Secundário* | `ROLE_ORGANIZADOR`  | `organizador2@eventif.edu.br` | `123456`       |
-| Participante            | `ROLE_PARTICIPANTE` | `participante@eventif.edu.br` | `123456`       |
+| Perfil                  | Role                | E-mail de teste                | Senha de teste |
+|-------------------------|---------------------|--------------------------------|----------------|
+| Administrador           | `ROLE_ADMIN`        | `admin@eventif.edu.br`         | `123456`       |
+| Organizador (Principal) | `ROLE_ORGANIZADOR`  | `organizador@eventif.edu.br`   | `123456`       |
+| Organizador Secundário* | `ROLE_ORGANIZADOR`  | `organizador2@eventif.edu.br`  | `123456`       |
+| Participante            | `ROLE_PARTICIPANTE` | `participante@eventif.edu.br`  | `123456`       |
+| Participante Secundário | `ROLE_PARTICIPANTE` | `participante2@eventif.edu.br` | `123456`       |
 
-> *\*`organizador2@eventif.edu.br` é útil para testar a proteção de propriedade (`RS05`): tentar editar um evento do organizador principal trocando o `id` na URL retorna **HTTP 403**.*
+> *\*`organizador2@eventif.edu.br` permite testar `RS05` (HTTP 403 ao tentar alterar evento de outro organizador). `participante2@eventif.edu.br` ocupa a vaga única da "Oficina Exclusiva de Arquitetura em Nuvem" (`RN05`) e permite testar `RS06` (HTTP 403 ao tentar cancelar inscrição de outro participante).*
 
 ---
 
