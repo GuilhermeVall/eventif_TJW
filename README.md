@@ -1,11 +1,11 @@
 # EventIF — Sistema de Gestão de Eventos Acadêmicos
 
-Sistema web desenvolvido para a disciplina **Tópicos em Java para a Web** (IFCE — Campus Fortaleza) em **Java 21**, **Spring Boot 3.5.16**, **Spring Data JPA**, **Spring Security 6**, **Thymeleaf** e **PostgreSQL 16**, para divulgar eventos acadêmicos, gerenciar atividades, controlar inscrições/presença e emitir certificados imprimíveis.
+Sistema web desenvolvido para a disciplina **Tópicos em Java para a Web** (IFCE — Campus Maracanaú) em **Java 21**, **Spring Boot 3.5.16**, **Spring Data JPA**, **Spring Security 6**, **Thymeleaf** e **PostgreSQL 16**, para divulgar eventos acadêmicos, gerenciar atividades, controlar inscrições/presença e emitir certificados imprimíveis.
 
 ## Integrantes
 
-- **Guilherme** (Pessoa B): modelagem JPA, repositórios e paginação (`RT02`), regras de negócio de inscrições e certificado (`RN03`–`RN07`, `RS06`), catálogo público (`RF09`), detalhes do evento com vagas (`RF10`), inscrição/cancelamento (`RF11`–`RF12`), "Minhas inscrições" (`RF13`), certificado imprimível (`RF14`), Docker (`Dockerfile` + `docker-compose.yml`) e `README.md` (`RT05`).
-- **Leonel** (Pessoa A): segurança (`SecurityFilterChain`, `CustomUserDetailsService`, `BCrypt`, `RS01`–`RS05`, `RS07`), `DataLoader` (`RT04`), autenticação/cadastro (`RF01`–`RF02`, `RN01`), administração (`RF03`–`RF04`) e CRUD de eventos/atividades + controle de presença (`RF05`–`RF08`, `RN02`).
+- **Guilherme**: modelagem JPA, repositórios e paginação (`RT02`), regras de negócio de inscrições e certificado (`RN03`–`RN07`, `RS06`), catálogo público (`RF09`), detalhes do evento com vagas (`RF10`), inscrição/cancelamento (`RF11`–`RF12`), "Minhas inscrições" (`RF13`), certificado imprimível (`RF14`), Docker (`Dockerfile` + `docker-compose.yml`) e `README.md` (`RT05`).
+- **Leonel**: segurança (`SecurityFilterChain`, `CustomUserDetailsService`, `BCrypt`, `RS01`–`RS05`, `RS07`), `DataLoader` (`RT04`), autenticação/cadastro (`RF01`–`RF02`, `RN01`), administração (`RF03`–`RF04`) e CRUD de eventos/atividades + controle de presença (`RF05`–`RF08`, `RN02`).
 
 ## Vídeo Explicativo
 
