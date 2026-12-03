@@ -237,6 +237,28 @@ class RegrasDeNegocioTest {
         verify(inscricaoRepository, never()).save(any());
     }
 
+    @Test
+    @DisplayName("EX02: Deve impedir inscrição quando o participante já estiver inscrito em atividade com horário sobreposto")
+    void ex02DeveImpedirInscricaoEmAtividadesComHorariosSobrepostos() {
+        Usuario participante = criarUsuario(5L, "participante@eventif.edu.br");
+        participante.getPerfis().add(new Perfil(DataLoader.ROLE_PARTICIPANTE));
+        Usuario dono = criarUsuario(2L, "organizador@eventif.edu.br");
+        Evento evento = criarEvento(10L, StatusEvento.PUBLICADO, dono,
+                LocalDate.of(2026, 12, 10), LocalDate.of(2026, 12, 12));
+        Atividade atividade = criarAtividade(20L, evento, 30);
+
+        when(usuarioRepository.findByEmail("participante@eventif.edu.br")).thenReturn(Optional.of(participante));
+        when(atividadeRepository.findById(20L)).thenReturn(Optional.of(atividade));
+        when(inscricaoRepository.existsByUsuarioIdAndAtividadeId(5L, 20L)).thenReturn(false);
+        when(inscricaoRepository.countByAtividadeId(20L)).thenReturn(5L);
+        when(inscricaoRepository.existsByUsuarioIdAndAtividadeInicioLessThanAndAtividadeFimGreaterThan(
+                5L, atividade.getFim(), atividade.getInicio())).thenReturn(true);
+
+        assertThrows(RegraDeNegocioException.class,
+                () -> inscricaoService.inscrever(20L, "participante@eventif.edu.br"));
+        verify(inscricaoRepository, never()).save(any());
+    }
+
     private Usuario criarUsuario(Long id, String email) {
         Usuario usuario = new Usuario("Usuário Teste", email, "$2a$10$hash", true);
         usuario.setId(id);

@@ -66,6 +66,19 @@ public class InscricaoService {
             throw new RegraDeNegocioException("Não há vagas disponíveis para esta atividade.");
         }
 
+        // EX02: impede inscrição quando o participante já está inscrito em atividade com horário sobreposto
+        boolean possuiConflitoHorario = inscricaoRepository
+                .existsByUsuarioIdAndAtividadeInicioLessThanAndAtividadeFimGreaterThan(
+                        participante.getId(),
+                        atividade.getFim(),
+                        atividade.getInicio()
+                );
+        if (possuiConflitoHorario) {
+            throw new RegraDeNegocioException(
+                    "Conflito de horário: você já está inscrito em outra atividade nesse mesmo período."
+            );
+        }
+
         Inscricao novaInscricao = new Inscricao(participante, atividade);
         try {
             return inscricaoRepository.save(novaInscricao);
