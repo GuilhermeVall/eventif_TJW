@@ -94,6 +94,10 @@ public class DataLoader implements CommandLineRunner {
         buscarOuCriarAtividade(semanaTech, new AtividadeSeed(
                 "Abertura: O Futuro do Desenvolvimento com IA", TipoAtividade.PALESTRA,
                 "Prof. Dr. Otávio Alcântara de Lima Júnior", hoje.plusDays(10), LocalTime.of(9, 0), LocalTime.of(11, 0), 2, 100));
+        // Sobrepõe o horário da Abertura (10h–12h vs 09h–11h no mesmo dia) para demonstrar EX02
+        buscarOuCriarAtividade(semanaTech, new AtividadeSeed(
+                "Mesa-Redonda: Boas Práticas em APIs REST (Horário Concorrente)", TipoAtividade.PALESTRA,
+                "Prof. Carlos Henrique Leitão", hoje.plusDays(10), LocalTime.of(10, 0), LocalTime.of(12, 0), 2, 50));
         buscarOuCriarAtividade(semanaTech, new AtividadeSeed(
                 "Minicurso de Spring Boot e Thymeleaf", TipoAtividade.MINICURSO,
                 "Prof. Esp. Corneli Gomes Furtado Júnior", hoje.plusDays(10), LocalTime.of(14, 0), LocalTime.of(18, 0), 4, 30));
