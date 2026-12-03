@@ -139,9 +139,10 @@ src/
 │   │       └── exception/         # Exceções de domínio (RegraDeNegocioException, RecursoNaoEncontradoException)
 │   └── resources/
 │       ├── application.properties # Configuração Spring Boot + PostgreSQL via variáveis de ambiente
-│       └── templates/             # Views Thymeleaf (fragments/layout, auth/, eventos/, inscricoes/, certificados/, organizador/, error/403)
+│       └── templates/             # Views Thymeleaf (fragments/layout, auth/, admin/, eventos/, inscricoes/, certificados/, organizador/, error/403)
 └── test/
-    └── java/br/edu/ifce/eventif/  # Testes automatizados JUnit (EventifApplicationTests, OrganizadorFlowIntegrationTest)
+    ├── java/br/edu/ifce/eventif/  # Testes JUnit (EventifApplicationTests, RegrasDeNegocioTest, OrganizadorFlowIntegrationTest, AdminFlowIntegrationTest)
+    └── resources/                 # application.properties de testes (H2 em memória)
 ```
 
 ---
@@ -150,14 +151,14 @@ src/
 
 ### Requisitos Obrigatórios
 - [x] **Modelo JPA e Repositórios (`RT02`, `RT03`):** 6 entidades, enums em `EnumType.STRING`, Bean Validation, restrição única `(usuario_id, atividade_id)`, consultas derivadas e paginação com `Pageable`.
-- [x] **Segurança e Acesso (`RF01`, `RF02`, `RN01`, `RS01`–`RS03`, `RS07`, `RT04`):** `SecurityFilterChain`, `CustomUserDetailsService`, `BCryptPasswordEncoder`, login/cadastro próprio e `DataLoader`.
+- [x] **Segurança e Acesso (`RF01`, `RF02`, `RN01`, `RS01`–`RS04`, `RS07`, `RT04`):** `SecurityFilterChain`, `CustomUserDetailsService`, `BCryptPasswordEncoder`, login/cadastro próprio e `DataLoader`.
+- [x] **Administração (`RF03`–`RF04`, Tela 10):** CRUD de categorias e listagem de usuários com concessão/remoção do perfil `ROLE_ORGANIZADOR`.
 - [x] **Organizador (`RF05`–`RF08`, `RN02`, `RS05`):** CRUD de eventos próprios, publicar/encerrar, CRUD de atividades, lista de inscritos/presença e bloqueio `403` para eventos de outro organizador.
 - [x] **Participante e Catálogo (`RF09`–`RF14`, `RN03`–`RN07`, `RS06`):** catálogo público paginado com filtro por categoria, detalhes do evento com vagas restantes, inscrição/cancelamento, "Minhas inscrições" e certificado imprimível (`@media print`).
 - [x] **Docker e Documentação (`RT05`):** `Dockerfile` multi-stage, `docker-compose.yml` completo (`db` + `app`), `.env.example` e `README.md`.
-- [ ] **Administração (`RF03`–`RF04`, Tela 10):** CRUD de categorias e concessão/remoção do perfil de organizador *(pendente de integração final da frente da Pessoa A)*.
 
 ### Funcionalidades Extras (Opcionais)
 - [ ] **EX01** — Lista de espera com promoção automática no cancelamento *(não implementado)*
 - [ ] **EX02** — Impedir inscrição em atividades com horários sobrepostos *(não implementado)*
 - [ ] **EX03** — Certificado em PDF *(não implementado — disponível via impressão `@media print` do navegador)*
-- [x] **EX04** — Testes automatizados (JUnit) de regras de negócio *(em andamento: testes de integração do fluxo do organizador já presentes; testes unitários de `RN03`–`RN07` planejados na próxima etapa)*
+- [x] **EX04** — Testes automatizados (JUnit) de regras de negócio (`RegrasDeNegocioTest` cobrindo `RN01`, `RN02`, `RN04`, `RN05`, `RS05` + testes de integração `OrganizadorFlowIntegrationTest` e `AdminFlowIntegrationTest` com H2 em memória)
