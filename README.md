@@ -160,6 +160,6 @@ src/
 
 ### Funcionalidades Extras (Opcionais)
 - [ ] **EX01** — Lista de espera com promoção automática no cancelamento *(não implementado)*
-- [ ] **EX02** — Impedir inscrição em atividades com horários sobrepostos *(não implementado)*
+- [x] **EX02** — Impedir inscrição em atividades com horários sobrepostos (validação de conflito de intervalo `[inicio, fim)` em `InscricaoService` + consulta derivada em `InscricaoRepository`)
 - [x] **EX03** — Certificado em PDF (geração server-side com OpenPDF em `GET /certificados/eventos/{eventoId}/pdf`, validando `RN07` e `RS06`)
 - [x] **EX04** — Testes automatizados (JUnit) de regras de negócio (`RegrasDeNegocioTest` cobrindo `RN01`, `RN02`, `RN04`, `RN05`, `RS05` + testes de integração `OrganizadorFlowIntegrationTest` e `AdminFlowIntegrationTest` com H2 em memória)

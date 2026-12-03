@@ -5,6 +5,7 @@ import br.edu.ifce.eventif.model.enums.StatusEvento;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -23,6 +24,11 @@ public interface InscricaoRepository extends JpaRepository<Inscricao, Long> {
 
     // Verifica de forma eficiente se o usuário já possui inscrição na atividade (evita duplicidade)
     boolean existsByUsuarioIdAndAtividadeId(Long usuarioId, Long atividadeId);
+
+    // EX02: verifica se o participante já tem inscrição em outra atividade cujo intervalo [inicio, fim) sobrepõe o da nova atividade
+    boolean existsByUsuarioIdAndAtividadeInicioLessThanAndAtividadeFimGreaterThan(
+            Long usuarioId, LocalDateTime fim, LocalDateTime inicio
+    );
 
     // Busca a inscrição específica de um usuário em uma atividade
     Optional<Inscricao> findByUsuarioIdAndAtividadeId(Long usuarioId, Long atividadeId);
