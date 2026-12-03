@@ -107,7 +107,7 @@ Um arquivo modelo está disponível em [`.env.example`](.env.example). Para sobr
 
 ## Usuários de Teste e Perfis (`RT04` / `RS07`)
 
-Na inicialização da aplicação, a classe `DataLoader` cria automaticamente (de forma idempotente) os perfis, 2 categorias (`Tecnologia` e `Gestão e Inovação`), 3 eventos de exemplo com atividades (2 `PUBLICADO` e 1 `ENCERRADO`) e os usuários abaixo com senha criptografada via **BCrypt**:
+Na inicialização da aplicação, a classe `DataLoader` cria automaticamente (de forma idempotente) os perfis, 2 categorias (`Tecnologia` e `Gestão e Inovação`), 4 eventos de exemplo com atividades (3 `PUBLICADO` e 1 `ENCERRADO`) e os usuários abaixo com senha criptografada via **BCrypt**:
 
 | Perfil                  | Role                | E-mail de teste               | Senha de teste |
 |-------------------------|---------------------|-------------------------------|----------------|
@@ -128,14 +128,14 @@ src/
 │   ├── java/br/edu/ifce/eventif/
 │   │   ├── EventifApplication.java
 │   │   ├── config/                # SecurityConfig (SecurityFilterChain + BCrypt) e DataLoader (seed RT04)
-│   │   ├── controller/            # Controllers MVC finos (Auth, Catalogo, Inscricao, Certificado, OrganizadorEvento, OrganizadorAtividade)
-│   │   ├── dto/                   # DTOs de formulários com Bean Validation (CadastroUsuarioDTO, EventoFormDTO, AtividadeFormDTO)
+│   │   ├── controller/            # Controllers MVC finos (Auth, AdminCategoria, AdminUsuario, Catalogo, Inscricao, Certificado, OrganizadorEvento, OrganizadorAtividade)
+│   │   ├── dto/                   # DTOs de formulários com Bean Validation (CadastroUsuarioDTO, CategoriaFormDTO, EventoFormDTO, AtividadeFormDTO)
 │   │   ├── exception/             # Exceções de autenticação/cadastro (EmailJaCadastradoException)
 │   │   ├── model/                 # Entidades JPA (Usuario, Perfil, Categoria, Evento, Atividade, Inscricao)
 │   │   │   └── enums/             # StatusEvento (RASCUNHO, PUBLICADO, ENCERRADO), TipoAtividade (PALESTRA, MINICURSO, OFICINA)
 │   │   ├── repository/            # Interfaces Spring Data JPA com consultas derivadas e paginação (Pageable)
-│   │   └── service/               # Regras de negócio RN01–RN07 (Catalogo, Inscricao, Certificado, Usuario, CustomUserDetails, OrganizadorEvento, OrganizadorAtividade)
-│   │       ├── dto/               # Records Java 21 (AtividadeResumo, EventoDetalhes, MinhaInscricaoResumo, DadosCertificado, OrganizadorAtividadeResumo)
+│   │   └── service/               # Regras de negócio RN01–RN07 (AdminCategoria, AdminUsuario, Catalogo, Inscricao, Certificado, Usuario, CustomUserDetails, OrganizadorEvento, OrganizadorAtividade)
+│   │       ├── dto/               # Records Java 21 (AdminUsuarioResumo, AtividadeResumo, EventoDetalhes, MinhaInscricaoResumo, DadosCertificado, OrganizadorAtividadeResumo)
 │   │       └── exception/         # Exceções de domínio (RegraDeNegocioException, RecursoNaoEncontradoException)
 │   └── resources/
 │       ├── application.properties # Configuração Spring Boot + PostgreSQL via variáveis de ambiente
