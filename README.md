@@ -11,7 +11,7 @@ Permite divulgar eventos acadêmicos, gerenciar atividades, controlar inscriçõ
 
 ## Vídeo Explicativo
 
-- **Link do vídeo:** `[INSERIR LINK DO VÍDEO ANTES DA TAG FINAL]`
+- **Link do vídeo:** https://youtu.be/96kAju7NUiI
 
 ---
 
