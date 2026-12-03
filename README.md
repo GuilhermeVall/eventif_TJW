@@ -1,58 +1,59 @@
 # EventIF — Sistema de Gestão de Eventos Acadêmicos
 
-Sistema web desenvolvido para a disciplina **Tópicos em Java para a Web** (IFCE — Campus Maracanaú) em **Java 21**, **Spring Boot 3.5.16**, **Spring Data JPA**, **Spring Security 6**, **Thymeleaf** e **PostgreSQL 16**, para divulgar eventos acadêmicos, gerenciar atividades, controlar inscrições/presença e emitir certificados imprimíveis.
+Sistema web desenvolvido para a disciplina **Tópicos em Java para a Web** (IFCE — Campus Maracanaú) em **Java 21**, **Spring Boot 3.5.16**, **Spring Data JPA**, **Spring Security 6**, **Thymeleaf** e **PostgreSQL 16**.
+
+Permite divulgar eventos acadêmicos, gerenciar atividades, controlar inscrições e presença e emitir certificados imprimíveis e em PDF.
 
 ## Integrantes
 
-- **Guilherme**: modelagem JPA, repositórios e paginação (`RT02`), regras de negócio de inscrições e certificado (`RN03`–`RN07`, `RS06`), catálogo público (`RF09`), detalhes do evento com vagas (`RF10`), inscrição/cancelamento (`RF11`–`RF12`), "Minhas inscrições" (`RF13`), certificado imprimível (`RF14`), Docker (`Dockerfile` + `docker-compose.yml`) e `README.md` (`RT05`).
-- **Leonel**: segurança (`SecurityFilterChain`, `CustomUserDetailsService`, `BCrypt`, `RS01`–`RS05`, `RS07`), `DataLoader` (`RT04`), autenticação/cadastro (`RF01`–`RF02`, `RN01`), administração (`RF03`–`RF04`) e CRUD de eventos/atividades + controle de presença (`RF05`–`RF08`, `RN02`).
+- **Guilherme:** modelagem JPA, repositórios e paginação, regras de inscrição e certificado, catálogo público, detalhes do evento, "Minhas inscrições", certificado imprimível/PDF, Docker e `README.md`.
+- **Leonel:** segurança (`Spring Security` + `BCrypt`), carga inicial (`DataLoader`), cadastro/login, administração de categorias e usuários, gestão de eventos/atividades, controle de presença e testes automatizados.
 
 ## Vídeo Explicativo
 
-- **Link do vídeo (máx. 10 min — YouTube não listado ou Google Drive):** `[INSERIR LINK DO VÍDEO ANTES DA TAG FINAL]`
+- **Link do vídeo:** `[INSERIR LINK DO VÍDEO ANTES DA TAG FINAL]`
 
 ---
 
 ## Pré-requisitos
 
-### Para execução com Docker (Preferencial — recomendada na avaliação)
+**Para rodar com Docker (recomendado):**
 - **Docker** e **Docker Compose** (`docker compose version`)
 - **Git**
 
-> Não é necessário instalar Java, Maven ou PostgreSQL na máquina ao usar o Docker Compose: o `Dockerfile` multi-stage compila com **JDK 21** e empacota em **JRE 21 Alpine**, e o Compose sobe o **PostgreSQL 16** automaticamente.
+*(Não precisa instalar Java, Maven nem PostgreSQL: o Docker compila o projeto com JDK 21 e sobe o PostgreSQL 16 automaticamente.)*
 
-### Para execução local fora do container (opcional)
+**Para rodar localmente sem container da aplicação (opcional):**
 - **Java 21 (JDK 21)** (`java -version`)
-- **Docker** (apenas para subir o serviço `db` com PostgreSQL 16 na porta `5433`)
-- *(O Maven já está incluso via `./mvnw` no Linux/macOS e `.\mvnw.cmd` no Windows)*
+- **Docker** (para subir apenas o PostgreSQL 16)
+- *O Maven já vem incluso no projeto (`.\mvnw.cmd` no Windows / `./mvnw` no Linux e macOS).*
 
 ---
 
 ## Como Subir o Projeto
 
-### Opção 1 — Tudo via Docker Compose (Preferencial)
+### Opção 1 — Com Docker Compose (Mais simples)
 
 1. Clone o repositório e entre na pasta:
    ```bash
    git clone https://github.com/GuilhermeVall/eventif_TJW.git
    cd eventif_TJW
    ```
-2. Suba o banco PostgreSQL e a aplicação Spring Boot com um único comando:
+2. Suba o banco de dados e a aplicação:
    ```bash
    docker compose up --build
    ```
-   *(Nas próximas execuções, se não houver alteração no código, basta `docker compose up` — ou `docker compose up -d` para rodar em segundo plano.)*
-3. Aguarde o container `eventif-postgres` ficar saudável (`healthy`) e o Spring Boot iniciar (`Started EventifApplication`).
-4. Acesse no navegador:
-   - **URL de acesso:** http://localhost:8080 (ou http://localhost:8080/eventos)
+   *(Para rodar em segundo plano, use `docker compose up -d --build`.)*
+3. Quando aparecer `Started EventifApplication` nos logs, abra no navegador:
+   - **URL de acesso:** http://localhost:8080
 
-### Opção 2 — Banco no Docker + Aplicação local (Maven / IDE)
+### Opção 2 — Banco no Docker + Aplicação local (Maven)
 
-1. Suba apenas o banco de dados PostgreSQL (porta `5433` no host → `5432` no container):
+1. Suba apenas o PostgreSQL:
    ```bash
    docker compose up -d db
    ```
-2. Execute a aplicação Spring Boot:
+2. Rode a aplicação:
    - **Windows (PowerShell):**
      ```powershell
      .\mvnw.cmd spring-boot:run
@@ -61,105 +62,88 @@ Sistema web desenvolvido para a disciplina **Tópicos em Java para a Web** (IFCE
      ```bash
      ./mvnw spring-boot:run
      ```
-3. Acesse no navegador:
-   - **URL de acesso:** http://localhost:8080
+3. Acesse no navegador: http://localhost:8080
 
 ### Comandos Úteis
 
 ```bash
-# Compilar e validar o projeto sem subir o servidor
-.\mvnw.cmd clean test-compile    # Windows PowerShell
-./mvnw clean test-compile        # Linux / macOS
+# Rodar todos os testes automatizados (usa H2 em memória, sem precisar de banco externo)
+.\mvnw.cmd test          # Windows
+./mvnw test              # Linux / macOS
 
-# Executar testes automatizados (JUnit)
-.\mvnw.cmd test                  # Windows PowerShell
-./mvnw test                      # Linux / macOS
-
-# Ver logs dos containers (banco e aplicação)
+# Ver logs da aplicação e do banco
 docker compose logs -f
 
-# Parar os containers mantendo os dados no volume PostgreSQL
+# Parar os containers (mantendo os dados)
 docker compose down
 
-# Parar os containers e apagar o volume de dados (reset limpo do banco)
+# Parar os containers e resetar o banco do zero
 docker compose down -v
 ```
 
 ---
 
-## Variáveis de Ambiente e Configurações
+## Variáveis de Ambiente
 
-O `docker-compose.yml` e o `src/main/resources/application.properties` utilizam variáveis de ambiente com **defaults locais seguros para desenvolvimento** (nenhuma credencial real é versionada no Git).
+O projeto já vem com valores padrão seguros para desenvolvimento local em `docker-compose.yml` e `src/main/resources/application.properties`. Nenhuma senha real é versionada no Git.
 
-Um arquivo modelo está disponível em [`.env.example`](.env.example). Para sobrescrever valores localmente, copie-o para `.env` (já listado no `.gitignore`):
+Se quiser personalizar, copie [`.env.example`](.env.example) para `.env` (ignorado pelo `.gitignore`):
 
-| Variável      | Descrição                                                            | Default (host local) | No container `app` |
-|---------------|----------------------------------------------------------------------|----------------------|--------------------|
-| `APP_PORT`    | Porta HTTP da aplicação Spring Boot                                  | `8080`               | `8080`             |
-| `DB_HOST`     | Host do PostgreSQL (`db` na rede interna `eventif-net` do Compose)   | `localhost`          | `db`               |
-| `DB_PORT`     | Porta do PostgreSQL (`5433` no host mapeada para `5432` no container)| `5433`               | `5432`             |
-| `DB_NAME`     | Nome do banco de dados                                               | `eventif`            | `eventif`          |
-| `DB_USER`     | Usuário do banco de dados                                            | `eventif_user`       | `eventif_user`     |
-| `DB_PASSWORD` | Senha do banco de dados (sobrescrever via `.env` ou ambiente)        | *(default local no compose/properties)* | *(herda do ambiente)* |
-| `TZ`          | Fuso horário dos containers (garante horários corretos em `RN06`)    | `America/Fortaleza`  | `America/Fortaleza`|
-
----
-
-## Usuários de Teste e Perfis (`RT04` / `RS07`)
-
-Na inicialização da aplicação, a classe `DataLoader` cria automaticamente (de forma idempotente) os perfis, 3 categorias (`Tecnologia`, `Gestão e Inovação` e `Ciência e Pesquisa`), 7 eventos de exemplo cobrindo `PUBLICADO` (3), `ENCERRADO` (3 com múltiplas atividades e certificados prontos) e `RASCUNHO` (1) — incluindo uma atividade com vagas esgotadas para demonstrar `RN05` e inscrições com/sem presença nos eventos encerrados para demonstrar `RF13`, `RF14`/`RN07` e `EX03` — além dos usuários abaixo com senha criptografada via **BCrypt**:
-
-| Perfil                  | Role                | E-mail de teste                | Senha de teste |
-|-------------------------|---------------------|--------------------------------|----------------|
-| Administrador           | `ROLE_ADMIN`        | `admin@eventif.edu.br`         | `123456`       |
-| Organizador (Principal) | `ROLE_ORGANIZADOR`  | `organizador@eventif.edu.br`   | `123456`       |
-| Organizador Secundário* | `ROLE_ORGANIZADOR`  | `organizador2@eventif.edu.br`  | `123456`       |
-| Participante            | `ROLE_PARTICIPANTE` | `participante@eventif.edu.br`  | `123456`       |
-| Participante Secundário | `ROLE_PARTICIPANTE` | `participante2@eventif.edu.br` | `123456`       |
-
-> *\*`organizador2@eventif.edu.br` permite testar `RS05` (HTTP 403 ao tentar alterar evento de outro organizador). `participante2@eventif.edu.br` ocupa a vaga única da "Oficina Exclusiva de Arquitetura em Nuvem" (`RN05`), possui inscrição sem presença em evento encerrado (`RN07` negativo) e permite testar `RS06` (HTTP 403 ao tentar cancelar inscrição de outro participante).*
+| Variável      | Para que serve                                 | Padrão local | No container `app` |
+|---------------|------------------------------------------------|--------------|--------------------|
+| `APP_PORT`    | Porta HTTP da aplicação                        | `8080`       | `8080`             |
+| `DB_HOST`     | Endereço do PostgreSQL                         | `localhost`  | `db`               |
+| `DB_PORT`     | Porta do PostgreSQL (`5433` local → `5432` DB) | `5433`       | `5432`             |
+| `DB_NAME`     | Nome do banco de dados                         | `eventif`    | `eventif`          |
+| `DB_USER`     | Usuário do banco                               | `eventif_user` | `eventif_user`   |
+| `DB_PASSWORD` | Senha do banco                                 | *(default local)* | *(herda do `.env`)* |
+| `TZ`          | Fuso horário dos containers                    | `America/Fortaleza` | `America/Fortaleza` |
 
 ---
 
-## Visão Geral da Estrutura do Projeto (`br.edu.ifce.eventif`)
+## Usuários de Teste
+
+Ao subir pela primeira vez, o `DataLoader` cria automaticamente (sem duplicar ao reiniciar) **3 categorias**, **7 eventos com atividades** (3 publicados, 3 encerrados e 1 rascunho) e **5 usuários** com senha criptografada via **BCrypt**:
+
+| Perfil                  | Role                | E-mail                         | Senha    | Para que testar |
+|-------------------------|---------------------|--------------------------------|----------|-----------------|
+| Administrador           | `ROLE_ADMIN`        | `admin@eventif.edu.br`         | `123456` | CRUD de categorias (`/admin/categorias`) e perfis de usuários (`/admin/usuarios`) |
+| Organizador 1           | `ROLE_ORGANIZADOR`  | `organizador@eventif.edu.br`   | `123456` | Criar, editar, publicar, encerrar eventos, atividades e marcar presença |
+| Organizador 2           | `ROLE_ORGANIZADOR`  | `organizador2@eventif.edu.br`  | `123456` | Dono de eventos próprios — permite testar **HTTP 403** ao tentar alterar evento de outro organizador |
+| Participante 1          | `ROLE_PARTICIPANTE` | `participante@eventif.edu.br`  | `123456` | Inscrição, conflito de horário, cancelamento, "Minhas inscrições" e certificados prontos |
+| Participante 2          | `ROLE_PARTICIPANTE` | `participante2@eventif.edu.br` | `123456` | Ocupa a vaga única da oficina esgotada, tem inscrição sem presença e permite testar **HTTP 403** no cancelamento de terceiros |
+
+---
+
+## Estrutura do Projeto (`br.edu.ifce.eventif`)
 
 ```text
 src/
 ├── main/
 │   ├── java/br/edu/ifce/eventif/
-│   │   ├── EventifApplication.java
-│   │   ├── config/                # SecurityConfig (SecurityFilterChain + BCrypt) e DataLoader (seed RT04)
-│   │   ├── controller/            # Controllers MVC finos (Auth, AdminCategoria, AdminUsuario, Catalogo, Inscricao, Certificado, OrganizadorEvento, OrganizadorAtividade)
-│   │   ├── dto/                   # DTOs de formulários com Bean Validation (CadastroUsuarioDTO, CategoriaFormDTO, EventoFormDTO, AtividadeFormDTO)
-│   │   ├── exception/             # Exceções de autenticação/cadastro (EmailJaCadastradoException)
-│   │   ├── model/                 # Entidades JPA (Usuario, Perfil, Categoria, Evento, Atividade, Inscricao)
-│   │   │   └── enums/             # StatusEvento (RASCUNHO, PUBLICADO, ENCERRADO), TipoAtividade (PALESTRA, MINICURSO, OFICINA)
-│   │   ├── repository/            # Interfaces Spring Data JPA com consultas derivadas e paginação (Pageable)
-│   │   └── service/               # Regras de negócio RN01–RN07 + EX02/EX03 (AdminCategoria, AdminUsuario, Catalogo, Inscricao, Certificado, CertificadoPdf, Usuario, CustomUserDetails, OrganizadorEvento, OrganizadorAtividade)
-│   │       ├── dto/               # Records Java 21 (AdminUsuarioResumo, AtividadeResumo, EventoDetalhes, MinhaInscricaoResumo, DadosCertificado, OrganizadorAtividadeResumo)
-│   │       └── exception/         # Exceções de domínio (RegraDeNegocioException, RecursoNaoEncontradoException)
+│   │   ├── config/        # Segurança (SecurityConfig) e carga inicial (DataLoader)
+│   │   ├── controller/    # Controllers MVC (Auth, Admin, Organizador, Catálogo, Inscrições, Certificados)
+│   │   ├── dto/           # Formulários com Bean Validation
+│   │   ├── exception/     # Exceções de cadastro/autenticação
+│   │   ├── model/         # 6 entidades JPA (Usuario, Perfil, Categoria, Evento, Atividade, Inscricao) + enums
+│   │   ├── repository/    # Repositórios Spring Data JPA (consultas derivadas e paginação)
+│   │   └── service/       # Regras de negócio, records DTO e exceções de domínio
 │   └── resources/
-│       ├── application.properties # Configuração Spring Boot + PostgreSQL via variáveis de ambiente
-│       └── templates/             # Views Thymeleaf (fragments/layout, auth/, admin/, eventos/, inscricoes/, certificados/, organizador/, error/403)
+│       ├── application.properties
+│       └── templates/     # Telas Thymeleaf (fragments/layout, auth, admin, organizador, eventos, inscricoes, certificados, error/403)
 └── test/
-    ├── java/br/edu/ifce/eventif/  # Testes JUnit (EventifApplicationTests, RegrasDeNegocioTest, CertificadoPdfServiceTest, OrganizadorFlowIntegrationTest, AdminFlowIntegrationTest)
-    └── resources/                 # application.properties de testes (H2 em memória)
+    ├── java/br/edu/ifce/eventif/  # Testes JUnit 5 + Mockito + MockMvc
+    └── resources/                 # application.properties de teste (H2 em memória)
 ```
 
 ---
 
 ## Extras Implementados e Pendências
 
-### Requisitos Obrigatórios
-- [x] **Modelo JPA e Repositórios (`RT02`, `RT03`):** 6 entidades, enums em `EnumType.STRING`, Bean Validation, restrição única `(usuario_id, atividade_id)`, consultas derivadas e paginação com `Pageable`.
-- [x] **Segurança e Acesso (`RF01`, `RF02`, `RN01`, `RS01`–`RS04`, `RS07`, `RT04`):** `SecurityFilterChain`, `CustomUserDetailsService`, `BCryptPasswordEncoder`, login/cadastro próprio e `DataLoader`.
-- [x] **Administração (`RF03`–`RF04`, Tela 10):** CRUD de categorias e listagem de usuários com concessão/remoção do perfil `ROLE_ORGANIZADOR`.
-- [x] **Organizador (`RF05`–`RF08`, `RN02`, `RS05`):** CRUD de eventos próprios, publicar/encerrar, CRUD de atividades, lista de inscritos/presença e bloqueio `403` para eventos de outro organizador.
-- [x] **Participante e Catálogo (`RF09`–`RF14`, `RN03`–`RN07`, `RS06`):** catálogo público paginado com filtro por categoria, detalhes do evento com vagas restantes, inscrição/cancelamento, "Minhas inscrições" e certificado imprimível (`@media print`).
-- [x] **Docker e Documentação (`RT05`):** `Dockerfile` multi-stage, `docker-compose.yml` completo (`db` + `app`), `.env.example` e `README.md`.
+**Requisitos obrigatórios:** todos implementados (`RF01`–`RF14`, `RN01`–`RN07`, `RS01`–`RS07`, `RI01`–`RI03`, `RT01`–`RT05`).
 
-### Funcionalidades Extras (Opcionais)
-- [ ] **EX01** — Lista de espera com promoção automática no cancelamento *(não implementado)*
-- [x] **EX02** — Impedir inscrição em atividades com horários sobrepostos (validação de conflito de intervalo `[inicio, fim)` em `InscricaoService` + consulta derivada em `InscricaoRepository`)
-- [x] **EX03** — Certificado em PDF (geração server-side com OpenPDF em `GET /certificados/eventos/{eventoId}/pdf`, validando `RN07` e `RS06`)
-- [x] **EX04** — Testes automatizados (JUnit) de regras de negócio (`RegrasDeNegocioTest` cobrindo `RN01`, `RN02`, `RN04`, `RN05`, `RS05` + testes de integração `OrganizadorFlowIntegrationTest` e `AdminFlowIntegrationTest` com H2 em memória)
+**Extras (opcionais):**
+- [x] **EX02 — Bloqueio de conflito de horários:** impede inscrição em atividades com horários sobrepostos.
+- [x] **EX03 — Certificado em PDF:** download real em `application/pdf` via OpenPDF (`/certificados/eventos/{eventoId}/pdf`).
+- [x] **EX04 — Testes automatizados (JUnit 5):** 22 testes unitários e de integração (`RegrasDeNegocioTest`, `CertificadoPdfServiceTest`, `OrganizadorFlowIntegrationTest`, `AdminFlowIntegrationTest`, `EventifApplicationTests`) rodando com H2 em memória.
+- [ ] **EX01 — Lista de espera com promoção automática:** não implementado.
