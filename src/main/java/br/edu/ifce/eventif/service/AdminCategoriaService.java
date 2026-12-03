@@ -23,17 +23,20 @@ public class AdminCategoriaService {
         this.eventoRepository = eventoRepository;
     }
 
+    // Lista todas as categorias em ordem alfabética para a tela administrativa (RF03)
     @Transactional(readOnly = true)
     public List<Categoria> listarTodas() {
         return categoriaRepository.findAllByOrderByNomeAsc();
     }
 
+    // Carrega os dados da categoria existente para preencher o formulário de edição (RI02)
     @Transactional(readOnly = true)
     public CategoriaFormDTO prepararFormularioEdicao(Long categoriaId) {
         Categoria categoria = buscarPorId(categoriaId);
         return CategoriaFormDTO.fromEntity(categoria);
     }
 
+    // Cria nova categoria impedindo duplicidade de nome (ignorando maiúsculas/minúsculas)
     @Transactional
     public Categoria criar(CategoriaFormDTO dto) {
         String nome = dto.getNome().trim();
@@ -43,6 +46,7 @@ public class AdminCategoriaService {
         return categoriaRepository.save(new Categoria(nome));
     }
 
+    // Atualiza o nome da categoria validando que não colide com outra categoria diferente
     @Transactional
     public Categoria atualizar(Long categoriaId, CategoriaFormDTO dto) {
         Categoria categoria = buscarPorId(categoriaId);
@@ -58,6 +62,7 @@ public class AdminCategoriaService {
         return categoriaRepository.save(categoria);
     }
 
+    // Exclui categoria apenas se não houver eventos vinculados (preserva integridade referencial no banco)
     @Transactional
     public void excluir(Long categoriaId) {
         Categoria categoria = buscarPorId(categoriaId);
