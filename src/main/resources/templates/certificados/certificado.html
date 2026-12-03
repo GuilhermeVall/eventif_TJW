@@ -65,9 +65,16 @@
         <a th:href="@{/inscricoes/minhas}" class="btn btn-outline-secondary btn-sm">
             &larr; Voltar para Minhas inscrições
         </a>
-        <button type="button" class="btn btn-success btn-sm" onclick="window.print()">
-            Imprimir / Salvar em PDF
-        </button>
+        <div class="d-flex gap-2">
+            <!-- EX03: Download direto do arquivo PDF gerado no servidor (OpenPDF) -->
+            <a th:href="@{/certificados/eventos/{eventoId}/pdf(eventoId=${certificado.evento().id})}"
+               class="btn btn-success btn-sm">
+                Baixar PDF
+            </a>
+            <button type="button" class="btn btn-outline-success btn-sm" onclick="window.print()">
+                Imprimir
+            </button>
+        </div>
     </div>
 </div>
 
