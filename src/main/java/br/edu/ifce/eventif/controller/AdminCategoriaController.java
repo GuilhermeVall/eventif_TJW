@@ -27,18 +27,21 @@ public class AdminCategoriaController {
         this.adminCategoriaService = adminCategoriaService;
     }
 
+    // Lista todas as categorias cadastradas na tela administrativa (RF03 / Tela 10)
     @GetMapping
     public String listarCategorias(Model model) {
         model.addAttribute("categorias", adminCategoriaService.listarTodas());
         return "admin/categorias";
     }
 
+    // Exibe o formulário vazio para cadastrar nova categoria (RI02)
     @GetMapping("/nova")
     public String exibirFormularioCriacao(Model model) {
         prepararModeloFormulario(model, new CategoriaFormDTO(), null, false);
         return "admin/categoria-form";
     }
 
+    // Valida Bean Validation (@Valid) e delega criação ao service; erros de duplicidade voltam ao campo "nome"
     @PostMapping
     public String criarCategoria(
             @Valid @ModelAttribute("categoriaForm") CategoriaFormDTO categoriaForm,
@@ -62,6 +65,7 @@ public class AdminCategoriaController {
         }
     }
 
+    // Carrega o formulário preenchido para editar uma categoria existente
     @GetMapping("/{id}/editar")
     public String exibirFormularioEdicao(
             @PathVariable("id") Long id,
@@ -78,6 +82,7 @@ public class AdminCategoriaController {
         }
     }
 
+    // Valida e atualiza a categoria no service, devolvendo erros de validação ou feedback via flash attribute (RI03)
     @PostMapping("/{id}/editar")
     public String atualizarCategoria(
             @PathVariable("id") Long id,
@@ -105,6 +110,7 @@ public class AdminCategoriaController {
         }
     }
 
+    // Exclui categoria (o service bloqueia se houver eventos vinculados, evitando erro de chave estrangeira)
     @PostMapping("/{id}/excluir")
     public String excluirCategoria(@PathVariable("id") Long id, RedirectAttributes redirectAttributes) {
         try {

@@ -23,12 +23,14 @@ public class AdminUsuarioController {
         this.adminUsuarioService = adminUsuarioService;
     }
 
+    // RF04 (Tela 10): lista todos os usuários com seus perfis atuais
     @GetMapping
     public String listarUsuarios(Model model) {
         model.addAttribute("usuarios", adminUsuarioService.listarUsuariosResumo());
         return "admin/usuarios";
     }
 
+    // RF04: concede o papel ROLE_ORGANIZADOR ao usuário selecionado e informa o resultado via flash attribute (RI03)
     @PostMapping("/{id}/conceder-organizador")
     public String concederOrganizador(@PathVariable("id") Long id, RedirectAttributes redirectAttributes) {
         try {
@@ -43,6 +45,7 @@ public class AdminUsuarioController {
         return "redirect:/admin/usuarios";
     }
 
+    // RF04: remove o papel ROLE_ORGANIZADOR mantendo a conta com pelo menos ROLE_PARTICIPANTE
     @PostMapping("/{id}/revogar-organizador")
     public String revogarOrganizador(@PathVariable("id") Long id, RedirectAttributes redirectAttributes) {
         try {

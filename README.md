@@ -107,7 +107,7 @@ Um arquivo modelo está disponível em [`.env.example`](.env.example). Para sobr
 
 ## Usuários de Teste e Perfis (`RT04` / `RS07`)
 
-Na inicialização da aplicação, a classe `DataLoader` cria automaticamente (de forma idempotente) os perfis, 2 categorias (`Tecnologia` e `Gestão e Inovação`), 5 eventos de exemplo cobrindo `PUBLICADO`, `ENCERRADO` e `RASCUNHO` (incluindo atividade com vagas esgotadas para demonstrar `RN05` e inscrições com/sem presença no evento encerrado para demonstrar `RF13` e `RF14`/`RN07`) e os usuários abaixo com senha criptografada via **BCrypt**:
+Na inicialização da aplicação, a classe `DataLoader` cria automaticamente (de forma idempotente) os perfis, 3 categorias (`Tecnologia`, `Gestão e Inovação` e `Ciência e Pesquisa`), 7 eventos de exemplo cobrindo `PUBLICADO` (3), `ENCERRADO` (3 com múltiplas atividades e certificados prontos) e `RASCUNHO` (1) — incluindo uma atividade com vagas esgotadas para demonstrar `RN05` e inscrições com/sem presença nos eventos encerrados para demonstrar `RF13`, `RF14`/`RN07` e `EX03` — além dos usuários abaixo com senha criptografada via **BCrypt**:
 
 | Perfil                  | Role                | E-mail de teste                | Senha de teste |
 |-------------------------|---------------------|--------------------------------|----------------|
@@ -117,7 +117,7 @@ Na inicialização da aplicação, a classe `DataLoader` cria automaticamente (d
 | Participante            | `ROLE_PARTICIPANTE` | `participante@eventif.edu.br`  | `123456`       |
 | Participante Secundário | `ROLE_PARTICIPANTE` | `participante2@eventif.edu.br` | `123456`       |
 
-> *\*`organizador2@eventif.edu.br` permite testar `RS05` (HTTP 403 ao tentar alterar evento de outro organizador). `participante2@eventif.edu.br` ocupa a vaga única da "Oficina Exclusiva de Arquitetura em Nuvem" (`RN05`) e permite testar `RS06` (HTTP 403 ao tentar cancelar inscrição de outro participante).*
+> *\*`organizador2@eventif.edu.br` permite testar `RS05` (HTTP 403 ao tentar alterar evento de outro organizador). `participante2@eventif.edu.br` ocupa a vaga única da "Oficina Exclusiva de Arquitetura em Nuvem" (`RN05`), possui inscrição sem presença em evento encerrado (`RN07` negativo) e permite testar `RS06` (HTTP 403 ao tentar cancelar inscrição de outro participante).*
 
 ---
 
@@ -135,14 +135,14 @@ src/
 │   │   ├── model/                 # Entidades JPA (Usuario, Perfil, Categoria, Evento, Atividade, Inscricao)
 │   │   │   └── enums/             # StatusEvento (RASCUNHO, PUBLICADO, ENCERRADO), TipoAtividade (PALESTRA, MINICURSO, OFICINA)
 │   │   ├── repository/            # Interfaces Spring Data JPA com consultas derivadas e paginação (Pageable)
-│   │   └── service/               # Regras de negócio RN01–RN07 (AdminCategoria, AdminUsuario, Catalogo, Inscricao, Certificado, Usuario, CustomUserDetails, OrganizadorEvento, OrganizadorAtividade)
+│   │   └── service/               # Regras de negócio RN01–RN07 + EX02/EX03 (AdminCategoria, AdminUsuario, Catalogo, Inscricao, Certificado, CertificadoPdf, Usuario, CustomUserDetails, OrganizadorEvento, OrganizadorAtividade)
 │   │       ├── dto/               # Records Java 21 (AdminUsuarioResumo, AtividadeResumo, EventoDetalhes, MinhaInscricaoResumo, DadosCertificado, OrganizadorAtividadeResumo)
 │   │       └── exception/         # Exceções de domínio (RegraDeNegocioException, RecursoNaoEncontradoException)
 │   └── resources/
 │       ├── application.properties # Configuração Spring Boot + PostgreSQL via variáveis de ambiente
 │       └── templates/             # Views Thymeleaf (fragments/layout, auth/, admin/, eventos/, inscricoes/, certificados/, organizador/, error/403)
 └── test/
-    ├── java/br/edu/ifce/eventif/  # Testes JUnit (EventifApplicationTests, RegrasDeNegocioTest, OrganizadorFlowIntegrationTest, AdminFlowIntegrationTest)
+    ├── java/br/edu/ifce/eventif/  # Testes JUnit (EventifApplicationTests, RegrasDeNegocioTest, CertificadoPdfServiceTest, OrganizadorFlowIntegrationTest, AdminFlowIntegrationTest)
     └── resources/                 # application.properties de testes (H2 em memória)
 ```
 
