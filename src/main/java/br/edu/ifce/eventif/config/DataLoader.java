@@ -93,17 +93,17 @@ public class DataLoader implements CommandLineRunner {
         );
         buscarOuCriarAtividade(semanaTech, new AtividadeSeed(
                 "Abertura: O Futuro do Desenvolvimento com IA", TipoAtividade.PALESTRA,
-                "Profa. Dra. Helena Albuquerque", hoje.plusDays(10), LocalTime.of(9, 0), LocalTime.of(11, 0), 2, 100));
+                "Prof. Dr. Otávio Alcântara de Lima Júnior", hoje.plusDays(10), LocalTime.of(9, 0), LocalTime.of(11, 0), 2, 100));
         buscarOuCriarAtividade(semanaTech, new AtividadeSeed(
                 "Minicurso de Spring Boot e Thymeleaf", TipoAtividade.MINICURSO,
-                "Prof. Carlos Menezes", hoje.plusDays(10), LocalTime.of(14, 0), LocalTime.of(18, 0), 4, 30));
+                "Prof. Esp. Corneli Gomes Furtado Júnior", hoje.plusDays(10), LocalTime.of(14, 0), LocalTime.of(18, 0), 4, 30));
         buscarOuCriarAtividade(semanaTech, new AtividadeSeed(
                 "Oficina de Docker na Prática", TipoAtividade.OFICINA,
-                "Eng. Rafael Nogueira", hoje.plusDays(11), LocalTime.of(9, 0), LocalTime.of(12, 0), 3, 20));
+                "Prof. Dr. Igor Rafael Silva Valente", hoje.plusDays(11), LocalTime.of(9, 0), LocalTime.of(12, 0), 3, 20));
         // Atividade com 1 vaga já ocupada por participante2 -> exibe "Esgotada" (0/1) para demonstrar RN05
         Atividade oficinaLotada = buscarOuCriarAtividade(semanaTech, new AtividadeSeed(
                 "Oficina Exclusiva de Arquitetura em Nuvem", TipoAtividade.OFICINA,
-                "Prof. Diego Bezerra", hoje.plusDays(11), LocalTime.of(14, 0), LocalTime.of(16, 0), 2, 1));
+                "Prof. Me. Hélio Lopes Alves", hoje.plusDays(11), LocalTime.of(14, 0), LocalTime.of(16, 0), 2, 1));
         garantirInscricao(participante2, oficinaLotada, false);
 
         // 2) Segundo evento PUBLICADO (outra categoria para demonstrar filtro do catálogo RF09)
@@ -115,10 +115,10 @@ public class DataLoader implements CommandLineRunner {
         );
         buscarOuCriarAtividade(forumGestao, new AtividadeSeed(
                 "Palestra: Inovação Aberta nas Organizações", TipoAtividade.PALESTRA,
-                "Prof. Marcos Vinícius Teixeira", hoje.plusDays(30), LocalTime.of(10, 0), LocalTime.of(12, 0), 2, 150));
+                "Prof. Amauri", hoje.plusDays(30), LocalTime.of(10, 0), LocalTime.of(12, 0), 2, 150));
         buscarOuCriarAtividade(forumGestao, new AtividadeSeed(
                 "Oficina de Metodologias Ágeis", TipoAtividade.OFICINA,
-                "Msc. Juliana Prado", hoje.plusDays(31), LocalTime.of(14, 0), LocalTime.of(17, 0), 3, 25));
+                "Profa. Fabiana", hoje.plusDays(31), LocalTime.of(14, 0), LocalTime.of(17, 0), 3, 25));
 
         // 3) Evento ENCERRADO com 2 atividades e inscrições do participante (1 presente=true, 1 presente=false)
         // Demonstra RF13 ("Minhas inscrições") e RF14/RN07 (certificado soma apenas a carga horária com presença: 2h)
@@ -130,10 +130,10 @@ public class DataLoader implements CommandLineRunner {
         );
         Atividade palestraExtensao = buscarOuCriarAtividade(encontroExtensao, new AtividadeSeed(
                 "Palestra: Extensão Universitária e Sociedade", TipoAtividade.PALESTRA,
-                "Profa. Ana Beatriz Lima", hoje.minusDays(60), LocalTime.of(9, 0), LocalTime.of(11, 0), 2, 80));
+                "Profa. Fabiana", hoje.minusDays(60), LocalTime.of(9, 0), LocalTime.of(11, 0), 2, 80));
         Atividade oficinaExtensao = buscarOuCriarAtividade(encontroExtensao, new AtividadeSeed(
                 "Oficina: Elaboração de Projetos de Extensão", TipoAtividade.OFICINA,
-                "Prof. Tiago Vasconcelos", hoje.minusDays(59), LocalTime.of(14, 0), LocalTime.of(18, 0), 4, 40));
+                "Prof. Carlos Henrique Leitão", hoje.minusDays(59), LocalTime.of(14, 0), LocalTime.of(18, 0), 4, 40));
         garantirInscricao(participante, palestraExtensao, true);
         garantirInscricao(participante, oficinaExtensao, false);
         // Participante secundário inscrito sem presença no evento encerrado (demonstra bloqueio RN07)
@@ -148,16 +148,16 @@ public class DataLoader implements CommandLineRunner {
         );
         Atividade keynoteArq = buscarOuCriarAtividade(congressoEs, new AtividadeSeed(
                 "Keynote: Arquitetura Limpa em Aplicações Java", TipoAtividade.PALESTRA,
-                "Prof. Dr. Eduardo Cavalcante", hoje.minusDays(90), LocalTime.of(9, 0), LocalTime.of(11, 0), 2, 120));
+                "Prof. Esp. Corneli Gomes Furtado Júnior", hoje.minusDays(90), LocalTime.of(9, 0), LocalTime.of(11, 0), 2, 120));
         Atividade minicursoJunit = buscarOuCriarAtividade(congressoEs, new AtividadeSeed(
                 "Minicurso: Testes Automatizados com JUnit 5 e Mockito", TipoAtividade.MINICURSO,
-                "Profa. Msc. Larissa Rocha", hoje.minusDays(90), LocalTime.of(14, 0), LocalTime.of(18, 0), 4, 40));
+                "Prof. Esp. Jean Marcelo da Silva Maciel", hoje.minusDays(90), LocalTime.of(14, 0), LocalTime.of(18, 0), 4, 40));
         Atividade oficinaDocker = buscarOuCriarAtividade(congressoEs, new AtividadeSeed(
                 "Oficina: Containers com Docker e PostgreSQL", TipoAtividade.OFICINA,
-                "Eng. Bruno Silveira", hoje.minusDays(89), LocalTime.of(9, 0), LocalTime.of(12, 0), 3, 30));
+                "Prof. Me. Hélio Lopes Alves", hoje.minusDays(89), LocalTime.of(9, 0), LocalTime.of(12, 0), 3, 30));
         Atividade palestraCarreira = buscarOuCriarAtividade(congressoEs, new AtividadeSeed(
                 "Palestra de Encerramento: Carreira em Engenharia de Software", TipoAtividade.PALESTRA,
-                "Esp. Renata Medeiros", hoje.minusDays(88), LocalTime.of(16, 0), LocalTime.of(18, 0), 2, 150));
+                "Prof. Amauri", hoje.minusDays(88), LocalTime.of(16, 0), LocalTime.of(18, 0), 2, 150));
         garantirInscricao(participante, keynoteArq, true);
         garantirInscricao(participante, minicursoJunit, true);
         garantirInscricao(participante, oficinaDocker, true);
@@ -172,18 +172,18 @@ public class DataLoader implements CommandLineRunner {
         );
         Atividade palestraMl = buscarOuCriarAtividade(jornadaIa, new AtividadeSeed(
                 "Palestra: Introdução ao Aprendizado de Máquina", TipoAtividade.PALESTRA,
-                "Prof. Dr. Felipe Barros", hoje.minusDays(120), LocalTime.of(9, 0), LocalTime.of(11, 0), 2, 100));
+                "Prof. Dr. Otávio Alcântara de Lima Júnior", hoje.minusDays(120), LocalTime.of(9, 0), LocalTime.of(11, 0), 2, 100));
         Atividade minicursoPython = buscarOuCriarAtividade(jornadaIa, new AtividadeSeed(
                 "Minicurso: Análise Exploratória com Python", TipoAtividade.MINICURSO,
-                "Profa. Dra. Mariana Costa", hoje.minusDays(120), LocalTime.of(14, 0), LocalTime.of(18, 0), 4, 35));
+                "Prof. Dr. Igor Rafael Silva Valente", hoje.minusDays(120), LocalTime.of(14, 0), LocalTime.of(18, 0), 4, 35));
         Atividade oficinaDataviz = buscarOuCriarAtividade(jornadaIa, new AtividadeSeed(
                 "Oficina: Visualização de Dados na Prática", TipoAtividade.OFICINA,
-                "Msc. Gabriel Tavares", hoje.minusDays(119), LocalTime.of(9, 0), LocalTime.of(12, 0), 3, 30));
+                "Prof. Adriano Tavares", hoje.minusDays(119), LocalTime.of(9, 0), LocalTime.of(12, 0), 3, 30));
         garantirInscricao(participante, palestraMl, true);
         garantirInscricao(participante, minicursoPython, true);
         garantirInscricao(participante, oficinaDataviz, true);
 
-        // 4) Evento do 2º organizador: permite demonstrar e validar RS05 (HTTP 403 ao tentar alterar evento de terceiros)
+        // 6) Evento do 2º organizador: permite demonstrar e validar RS05 (HTTP 403 ao tentar alterar evento de terceiros)
         Evento mostraProjetos = buscarOuCriarEvento(
                 "Mostra de Projetos Integradores",
                 "Apresentação de projetos acadêmicos, protótipos e soluções desenvolvidas pelos estudantes do IFCE.",
@@ -192,9 +192,9 @@ public class DataLoader implements CommandLineRunner {
         );
         buscarOuCriarAtividade(mostraProjetos, new AtividadeSeed(
                 "Sessão de Prototipagem e Pitch", TipoAtividade.OFICINA,
-                "Prof. Lucas Fernandes", hoje.plusDays(20), LocalTime.of(14, 0), LocalTime.of(17, 0), 3, 40));
+                "Prof. Adriano Tavares", hoje.plusDays(20), LocalTime.of(14, 0), LocalTime.of(17, 0), 3, 40));
 
-        // 5) Evento em RASCUNHO: oculto do catálogo público (RF09), pronto para testar publicação (RF06) e bloqueio RN03
+        // 7) Evento em RASCUNHO: oculto do catálogo público (RF09), pronto para testar publicação (RF06) e bloqueio RN03
         Evento simposioRascunho = buscarOuCriarEvento(
                 "Simpósio de Segurança da Informação (Rascunho)",
                 "Evento em preparação sobre segurança em aplicações web, autenticação e boas práticas.",
@@ -203,7 +203,7 @@ public class DataLoader implements CommandLineRunner {
         );
         buscarOuCriarAtividade(simposioRascunho, new AtividadeSeed(
                 "Palestra: Fundamentos de Spring Security", TipoAtividade.PALESTRA,
-                "Profa. Camila Nogueira", hoje.plusDays(45), LocalTime.of(10, 0), LocalTime.of(12, 0), 2, 50));
+                "Prof. Esp. Jean Marcelo da Silva Maciel", hoje.plusDays(45), LocalTime.of(10, 0), LocalTime.of(12, 0), 2, 50));
 
         log.info("DataLoader concluído: perfis, usuários, categorias, eventos, atividades e inscrições de demonstração verificados/criados.");
     }
